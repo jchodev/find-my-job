@@ -2,6 +2,8 @@
 
 A small job search helper that runs on your own computer.
 
+**Download page (中文｜English):** https://jchodev.github.io/find-my-job/
+
 ## Download for Windows
 
 Get `find-my-job-windows.zip` and `find-my-job-guide.pdf` from the [latest release](https://github.com/jchodev/find-my-job/releases/latest).
