@@ -6,7 +6,7 @@ const MAX_TITLES = 20;
 const MAX_ITEMS = 30;
 const NEEDS_CV = ['search','add','score','prepare'];   // pages that stay locked until a CV is saved
 const PREPARE = ['Interested','Applied','Interview'];  // jobs listed on "Prepare Interview"
-const JOB_TABS = [['score','Score'],['docs','CV & cover letter'],['questions','Application questions'],['prep','Interview prep']];
+const JOB_TABS = [['score','Score'],['docs','CV & cover letter'],['questions','Application questions'],['prep','Interview prepare']];
 const COLORS = ['#6b7f99','#2f6fd0','#c98a0b','#0f8a5f','#a5453c'];
 const app = document.getElementById('app');
 
@@ -229,21 +229,34 @@ function lengthText(item){
 
 function itemBox(j, kind, item, n){
   const key = `${kind}:${item.id}`, done = `item${j.id}:${item.id}`, busy = ui.busy.has(done);
-  const uid = `${kind}${item.id}`;
-  const confirm = ui.confirmItem === key;
+  const uid = `${kind}${item.id}`, prep = kind === 'prep';
+  const confirm = ui.confirmItem === key, confirmGen = ui.confirmItem === 'gen:'+key;
+  const writing = 'Writing… this can take a few minutes';
+  const asking = prep && ui.busy.has('genq'+item.id+':'+j.id);   // a new question is on its way
   const num = k => `<label class="num">${k==='min'?'Min':'Max'} <input id="${k}-${uid}" type="number" min="1" max="20000" inputmode="numeric" data-item="${key}" data-field="${k}" value="${item[k] ?? ''}"></label>`;
+  const question = `<textarea id="q-${uid}" rows="2" maxlength="2000" data-item="${key}" data-field="q" placeholder="${prep?'Type a question, or select AI gen Question':'Paste the question from the application form'}" ${prep && busy?'readonly':''}>${esc(item.q)}</textarea>`;
+  const answer = `<textarea id="a-${uid}" rows="${prep?10:7}" maxlength="20000" data-item="${key}" data-field="answer" aria-label="Answer to question ${n}" placeholder="${prep?'Your STAR outline: Situation, Task, Action, Result':'Your answer'}" ${busy?'readonly':''}>${esc(item.answer)}</textarea>`;
+  // only one new question at a time on a job
+  const genQ = `<button class="btn alt" data-genq="${key}" ${busy || [...ui.busy].some(b => b.startsWith('genq') && b.endsWith(':'+j.id))?'disabled':''}>${asking?writing:confirmGen?'Select again to replace':'AI gen Question'}</button>`;
+  const suggest = `<button class="btn" data-suggest="${key}" ${busy?'disabled':''}>${busy && !asking?writing:prep?'AI gen Answer':'AI suggest'}</button>`;
+  const note = item.personal ? '<p class="note">Answer this one yourself. The app does not write answers about visas, salary, health or other personal matters.</p>' : '';
   return `<article class="qa">
     <div class="qhead"><label for="q-${uid}">Question ${n}</label>
       <button class="x" data-removeitem="${key}" aria-label="${confirm?'Select again to delete':'Delete'} question ${n}" ${busy?'disabled':''}>${confirm?'Select again to delete':'✕'}</button></div>
-    <textarea id="q-${uid}" rows="2" maxlength="2000" data-item="${key}" data-field="q" placeholder="${kind==='questions'?'Paste the question from the application form':'Type an interview question'}">${esc(item.q)}</textarea>
-    ${kind === 'questions' ? `<div class="row"><label class="check"><input type="checkbox" id="set-${uid}" data-item="${key}" data-field="setLimit" ${item.setLimit?'checked':''}>Set word limit</label>
-      ${item.setLimit ? `${num('min')}${num('max')}<span>words</span>` : ''}</div>` : ''}
-    <div><button class="btn" data-suggest="${key}" ${busy?'disabled':''}>${busy?'Writing… this can take a few minutes':'AI suggest'}</button></div>
+    ${prep ? `<div class="gen">${question}${genQ}</div>
+    <div class="gen">${answer}${suggest}</div>
     ${msg(done)}
-    ${item.personal ? '<p class="note">Answer this one yourself. The app does not write answers about visas, salary, health or other personal matters.</p>' : ''}
-    <textarea id="a-${uid}" rows="${kind==='prep'?10:7}" maxlength="20000" data-item="${key}" data-field="answer" aria-label="Answer to question ${n}" placeholder="${kind==='prep'?'Your STAR outline: Situation, Task, Action, Result':'Your answer'}" ${busy?'readonly':''}>${esc(item.answer)}</textarea>
-    <div class="qfoot">${kind === 'questions' ? `<span class="hint" data-length="${key}">${lengthText(item)}</span>` : '<span></span>'}
-      <button class="btn alt" data-copy="${key}">Copy</button></div>
+    ${note}
+    <div class="qfoot"><span></span><button class="btn alt" data-copy="${key}">Copy</button></div>`
+    : `${question}
+    <div class="row"><label class="check"><input type="checkbox" id="set-${uid}" data-item="${key}" data-field="setLimit" ${item.setLimit?'checked':''}>Set word limit</label>
+      ${item.setLimit ? `${num('min')}${num('max')}<span>words</span>` : ''}</div>
+    <div>${suggest}</div>
+    ${msg(done)}
+    ${note}
+    ${answer}
+    <div class="qfoot"><span class="hint" data-length="${key}">${lengthText(item)}</span>
+      <button class="btn alt" data-copy="${key}">Copy</button></div>`}
     ${msg('copy'+done)}
   </article>`;
 }
@@ -254,13 +267,12 @@ function itemsPanel(j, kind){
   const noJd = !j.jd.trim() ? '<p class="note">Paste the job description on the Score tab first.</p>' : '';
   const intro = kind === 'questions'
     ? '<p>Paste each question from the application form, then select <strong>AI suggest</strong>. The AI follows a word limit written in the question. Check every answer before you use it.</p>'
-    : '<p>Get likely questions for this job, then a STAR outline (Situation, Task, Action, Result) for each one. Fill in anything shown in [brackets] with what really happened.</p>';
-  const suggest = kind === 'prep' && !full ? btn('suggestqs', items.length?'Suggest more questions':'Suggest questions', {busy:'sugq'+j.id, working:'Thinking of questions… this can take a few minutes'}) : '';
-  const add = full ? `<p class="hint">You can have up to ${MAX_ITEMS} questions.</p>` : `<button class="btn alt" data-additem="${kind}">Add question</button>`;
+    : '<p>Select <strong>Add question</strong>. Type a question or select <strong>AI gen Question</strong>, then <strong>AI gen Answer</strong> for a STAR outline (Situation, Task, Action, Result). Fill in anything shown in [brackets] with what really happened.</p>';
+  const add = full ? `<p class="hint">You can have up to ${MAX_ITEMS} questions.</p>` : `<div class="row"><button class="btn alt" data-additem="${kind}">Add question</button></div>`;
+  const boxes = items.map((item,i) => itemBox(j, kind, item, i+1)).join('');
+  // interview preparation has the button on top, the application form list has it underneath
   return `${intro}${noJd}
-    ${kind === 'prep' && !items.length ? `<div class="row">${suggest}</div>` : ''}
-    ${items.map((item,i) => itemBox(j, kind, item, i+1)).join('')}
-    <div class="row">${add}${kind === 'prep' && items.length ? suggest : ''}</div>
+    ${kind === 'prep' ? add + boxes : boxes + add}
     ${msg('list'+j.id)}`;
 }
 
@@ -281,7 +293,7 @@ function prepareScreen(){
   const groups = PREPARE.map(st => [st, data.jobs.filter(j => j.status === st)]).filter(([,list]) => list.length);
   const picked = groups.some(([,list]) => list.some(j => j.id === ui.pick));
   return `<section class="sheet"><h2 class="withhelp">Prepare Interview <button class="help" data-act="help" aria-expanded="${ui.help}" aria-label="What does this do?">!</button></h2>
-    ${ui.help ? '<p class="note"><strong>Got an interview?</strong> Choose the job and select Prepare. The AI suggests likely questions and helps you plan your answers. The AI is only used when you select an AI button.</p>' : ''}
+    ${ui.help ? '<p class="note"><strong>Got an interview?</strong> Choose the job and select Prepare. The AI can write likely questions and an answer outline for each one. The AI is only used when you select an AI button.</p>' : ''}
     ${groups.length ? `<h3>Choose your existing job</h3>
       ${groups.map(([st,list]) => `<fieldset class="pick"><legend>${st}</legend>${list.map(j => `<label class="check"><input type="radio" name="pick" id="pick${j.id}" data-pick="${j.id}" ${ui.pick===j.id?'checked':''}><span>${esc(j.title)}${j.company?` · ${esc(j.company)}`:''}</span></label>`).join('')}</fieldset>`).join('')}
       <div><button class="btn" data-act="prepare" ${picked?'':'disabled'}>Prepare</button></div>`
@@ -408,6 +420,24 @@ function suggestItem(key){
     if (now) Object.assign(now, {answer:saved.answer, personal:saved.personal, limit:saved.limit});
   });
 }
+function genQuestion(key){
+  const {job, item, url} = itemAt(key);
+  const name = `item${job.id}:${item.id}`, asking = `genq${item.id}:${job.id}`;
+  if (ui.busy.has(name)) return;
+  // replacing the user's own words, or an answer, needs a second select
+  const loses = (item.q.trim() && !item.ai) || item.answer.trim();
+  if (loses && ui.confirmItem !== 'gen:'+key) { ui.confirmItem = 'gen:'+key; return render(); }
+  ui.confirmItem = null;
+  ui.busy.add(asking);
+  return task(name, name, async () => {
+    try {
+      await flush();
+      const saved = await api('POST',`${url}/question`,{});
+      const now = findJob(job.id)?.prep?.find(i => i.id === item.id);
+      if (now) Object.assign(now, {q:saved.q, answer:saved.answer, personal:saved.personal, ai:saved.ai});
+    } finally { ui.busy.delete(asking); }
+  });
+}
 function removeItem(key){
   const {kind, job, item, url} = itemAt(key);
   // an item with an answer needs a second select
@@ -430,15 +460,6 @@ async function copyItem(key){
 const actions = {
   help(){ ui.help = !ui.help; render(); },
   prepare(){ ui.jobId = ui.pick; ui.tab = 'cv'; ui.jobTab = 'prep'; go('score'); },
-  suggestqs(){
-    const job = findJob(ui.jobId);
-    return task('sugq'+job.id,'list'+job.id, async () => {
-      await flush();
-      const {added} = await api('POST',`/api/jobs/${job.id}/prep-questions`,{});
-      (job.prep ??= []).push(...added);
-      if (!added.length) ui.msg['list'+job.id] = 'No new questions this time.';
-    });
-  },
   addkw(){
     if (data.search.kws.length >= MAX_TITLES) return;
     data.search.kws.push(''); saveSoon('search','/api/search', () => data.search); render();
@@ -525,6 +546,7 @@ app.addEventListener('click', e => {
   if (d.jobtab) { flush(); ui.jobTab = d.jobtab; ui.msg = {}; ui.confirmItem = null; return render(); }
   if (d.additem) return addItem(d.additem);
   if (d.suggest) return suggestItem(d.suggest);
+  if (d.genq) return genQuestion(d.genq);
   if (d.removeitem) return removeItem(d.removeitem);
   if (d.copy) return copyItem(d.copy);
   if (d.del) {
@@ -550,7 +572,7 @@ app.addEventListener('input', e => {
       const n = Math.floor(Number(t.value));
       item[field] = n >= 1 && n <= 20000 ? n : null;
     } else item[field] = t.value;
-    if (field === 'q') { item.personal = false; item.limit = null; }
+    if (field === 'q') { item.personal = false; item.limit = null; item.ai = false; }
     const line = app.querySelector(`[data-length="${d.item}"]`);
     if (line) line.textContent = lengthText(item);
     // each box saves only itself, so it cannot undo another change

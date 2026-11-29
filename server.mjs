@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openStore, STATUSES } from './lib/store.mjs';
 import { UserError } from './lib/errors.mjs';
 import { DEFAULT_BASE_URL } from './lib/nim.mjs';
-import { convertCv, scoreJob, writeDocuments, checkKey, explainRules, answerQuestion, interviewQuestions, starOutline } from './lib/ai.mjs';
+import { convertCv, scoreJob, writeDocuments, checkKey, explainRules, answerQuestion, interviewQuestion, starOutline } from './lib/ai.mjs';
 import { fetchRules, RULES_BASE_URL } from './lib/rules.mjs';
 import { readDocx, writeDocx } from './lib/docx.mjs';
 import { readPdf, writePdf } from './lib/pdf.mjs';
@@ -57,13 +57,14 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), baseUrl = DEFAULT
     job.itemSeq = (job.itemSeq || 0) + 1;
     const item = { id: job.itemSeq, q, answer: '', personal: false };
     if (kind === 'questions') Object.assign(item, { setLimit: false, min: null, max: 150, limit: null });
+    else item.ai = false;   // true while the question is one the AI wrote and the user has not changed
     job[kind].push(item);
     return item;
   }
   function applyItem(item, kind, body) {
     if ('q' in body) {
       const q = str(body.q, 2000);
-      if (q !== item.q) Object.assign(item, { q, personal: false }, kind === 'questions' ? { limit: null } : {});
+      if (q !== item.q) Object.assign(item, { q, personal: false }, kind === 'questions' ? { limit: null } : { ai: false });
     }
     if ('answer' in body) item.answer = str(body.answer, 20000);
     if (kind === 'questions') {
@@ -94,6 +95,22 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), baseUrl = DEFAULT
       }
       store.saveState(); return now;
     });
+  }
+  /* A new interview question in one box. Its old answer belongs to the old question, so it goes. */
+  async function newQuestion(jobId, itemId) {
+    const job = findJob(jobId), item = findItem(job, 'prep', itemId);
+    needCv(); needJd(job);
+    // one at a time per job, so two boxes cannot get the same question
+    return once(`prepq${job.id}`, () => once(`item${job.id}:${item.id}`, async () => {
+      const asked = JSON.stringify([item.q, item.answer]);
+      // every question on this tab, including the one being replaced; never the answers
+      const have = listOf(job, 'prep').map(i => redact(i.q).text.trim()).filter(Boolean);
+      const q = await interviewQuestion(nim(), redact(state.cv.md).text, { ...job }, have);
+      const now = findItem(findJob(job.id), 'prep', item.id);   // it may have been deleted meanwhile
+      if (asked !== JSON.stringify([now.q, now.answer])) throw new UserError('This box changed while writing. Try again.', 409);
+      Object.assign(now, { q, answer: '', personal: false, ai: true });
+      store.saveState(); return now;
+    }));
   }
   const needCv = () => { if (!state.cv.md.trim()) throw new UserError('Add and save your CV first.'); };
   const needJd = job => { if (!job.jd.trim()) throw new UserError('Paste the job description first.'); };
@@ -228,22 +245,7 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), baseUrl = DEFAULT
       job[kind].splice(job[kind].indexOf(item), 1); store.saveState(); return { ok: true };
     }],
     ['POST', /^\/api\/jobs\/(\d+)\/(questions|prep)\/(\d+)\/suggest$/, ({ id, params: [, kind, itemId] }) => suggest(id, kind, itemId)],
-    ['POST', /^\/api\/jobs\/(\d+)\/prep-questions$/, async ({ id }) => {
-      const job = findJob(id);
-      needCv(); needJd(job);
-      if (listOf(job, 'prep').length >= MAX_ITEMS) throw new UserError(`You can have up to ${MAX_ITEMS} questions.`);
-      return once(`prep${job.id}`, async () => {
-        const found = await interviewQuestions(nim(), redact(state.cv.md).text, { ...job }, listOf(job, 'prep').map(i => redact(i.q).text));
-        const now = findJob(job.id);
-        const have = new Set(listOf(now, 'prep').map(i => i.q.trim().toLowerCase()));
-        const added = [];
-        for (const q of found) {
-          if (now.prep.length >= MAX_ITEMS || have.has(q.toLowerCase())) continue;
-          have.add(q.toLowerCase()); added.push(addItem(now, 'prep', q));
-        }
-        store.saveState(); return { added };
-      });
-    }],
+    ['POST', /^\/api\/jobs\/(\d+)\/prep\/(\d+)\/question$/, ({ id, params: [, itemId] }) => newQuestion(id, itemId)],
     ['POST', /^\/api\/export$/, ({ body }) => {
       const text = str(body.text, 60000);
       if (!text.trim()) throw new UserError('There is nothing to download.');

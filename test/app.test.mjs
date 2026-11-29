@@ -307,28 +307,60 @@ test('application questions get answers that fit the length', async () => {
   assert.equal((await call('POST', url, {})).status, 400);
 });
 
-test('interview preparation suggests questions and STAR outlines', async () => {
+test('interview preparation writes one question at a time and STAR outlines', async () => {
   await call('POST', '/api/key', { apiKey: 'nvapi-prep1' });
   await call('PUT', '/api/cv', { md: 'CV-FACTS' });
   const job = (await call('POST', '/api/jobs', { title: 'Advisor' })).body;
-  assert.equal((await call('POST', `/api/jobs/${job.id}/prep-questions`, {})).status, 400);   // no JD
+  const url = `/api/jobs/${job.id}/prep`;
+  const one = (await call('POST', url, {})).body, two = (await call('POST', url, {})).body, three = (await call('POST', url, {})).body;
+  assert.equal(one.ai, false);
+  assert.equal((await call('POST', `${url}/${one.id}/question`, {})).status, 400);   // no JD
   await call('PUT', `/api/jobs/${job.id}`, { jd: 'JD-TEXT' });
-  replies.push({ questions: ['Why this role?', 'why this role?', 'Describe a survey.'] });
-  let out = (await call('POST', `/api/jobs/${job.id}/prep-questions`, {})).body;
-  assert.deepEqual(out.added.map(i => i.q), ['Why this role?', 'Describe a survey.']);
-  replies.push({ questions: ['Why this role?', 'A new one?'] });
-  out = (await call('POST', `/api/jobs/${job.id}/prep-questions`, {})).body;
-  assert.deepEqual(out.added.map(i => i.q), ['A new one?']);
-  assert.match(sent.at(-1).body.messages[1].content, /<already_listed>\nWhy this role\?/);
+  const ask = id => call('POST', `${url}/${id}/question`, {});
+  const asked = () => sent.at(-1).body.messages[1].content;
 
-  const id = out.added[0].id, url = `/api/jobs/${job.id}/prep/${id}`;
+  replies.push({ question: 'Why do you want this job?' });
+  let out = (await ask(one.id)).body;
+  assert.deepEqual([out.q, out.answer, out.ai], ['Why do you want this job?', '', true]);
+  assert.match(asked(), /<already_listed>\n\n<\/already_listed>/);
+
+  // the other questions are sent (typed ones too), never the answers
+  await call('PUT', `${url}/${two.id}`, { q: 'How big is your team?', answer: 'MY-ANSWER' });
+  replies.push({ question: 'Describe a survey.' });
+  assert.equal((await ask(three.id)).body.q, 'Describe a survey.');
+  assert.match(asked(), /Why do you want this job\?\nHow big is your team\?\n<\/already_listed>/);
+  assert.doesNotMatch(asked(), /MY-ANSWER/);
+
+  // a repeat is asked again once; asking again for a box also avoids its own question
+  replies.push({ question: 'how big is your team' }, { question: 'Tell me about a permit.' });
+  const before = sent.length;
+  assert.equal((await ask(three.id)).body.q, 'Tell me about a permit.');
+  assert.equal(sent.length - before, 2);
+  assert.match(sent[before].body.messages[1].content, /Describe a survey\./);
+
+  // still a repeat: the old question and answer stay
+  await call('PUT', `${url}/${three.id}`, { answer: 'KEEP' });
+  replies.push({ question: 'Tell me about a permit.' }, { question: 'Why do you want this job?' });
+  assert.equal((await ask(three.id)).status, 502);
+  const get = async id => (await call('GET', '/api/state')).body.jobs.find(j => j.id === job.id).prep.find(i => i.id === id);
+  assert.deepEqual([(await get(three.id)).q, (await get(three.id)).answer], ['Tell me about a permit.', 'KEEP']);
+
+  // a new question removes the old answer; editing it makes it the user's own
+  replies.push({ question: 'What would you do in week one?' });
+  assert.deepEqual([(await ask(three.id)).body.answer, (await get(three.id)).ai], ['', true]);
+  await call('PUT', `${url}/${three.id}`, { q: 'What would you do first?' });
+  assert.equal((await get(three.id)).ai, false);
+
   replies.push({ situation: 'S1', task: 'T1', action: 'A1' }, { situation: 'S2', task: 'T2', action: 'A2', result: '[Add: result]' });
-  const star = (await call('POST', `${url}/suggest`, {})).body;
+  const star = (await call('POST', `${url}/${one.id}/suggest`, {})).body;
   assert.equal(star.answer, 'Situation: S2\n\nTask: T2\n\nAction: A2\n\nResult: [Add: result]');
-  await call('PUT', url, { answer: 'edited' });
+  await call('PUT', `${url}/${one.id}`, { answer: 'edited' });
   replies.push({ situation: 'S3', task: 'T3', action: 'A3', result: 'R3' });
-  assert.match((await call('POST', `${url}/suggest`, {})).body.answer, /^Situation: S3/);   // select again replaces
-  assert.equal((await call('PUT', `/api/jobs/${job.id}/other/${id}`, {})).status, 404);
+  assert.match((await call('POST', `${url}/${one.id}/suggest`, {})).body.answer, /^Situation: S3/);   // select again replaces
+
+  assert.equal((await call('POST', `/api/jobs/${job.id}/questions/1/question`, {})).status, 404);   // only here
+  assert.equal((await call('POST', `/api/jobs/${job.id}/prep-questions`, {})).status, 404);
+  assert.equal((await call('PUT', `/api/jobs/${job.id}/other/${one.id}`, {})).status, 404);
 });
 
 test('clear all removes the CV, jobs, settings and key', async () => {

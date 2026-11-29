@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>find-my-job: download for Windows</title>
+<meta name="description" content="A free job search helper that runs on your Windows computer. 免費搵工小幫手，喺你部 Windows 電腦用。">
+<style>
+*{box-sizing:border-box}
+:root{--accent:#b0125f;--line:#9fb7a6;--muted:#4f6257;--ink:#18271f;--rule:#b26a2c}
+body{margin:0;color:var(--ink);font:17px/1.6 Barlow,'Segoe UI','PingFang HK','Microsoft JhengHei',sans-serif;
+ background:linear-gradient(#5ba4cf2b 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#5ba4cf2b 1px,transparent 1px) 0 0/48px 48px,#f2f6ee}
+html[data-lang=zh] [data-l=en],html[data-lang=en] [data-l=zh]{display:none}
+.wrap{max-width:760px;margin:auto;padding:20px 16px 48px}
+header{background:var(--accent);color:#fff;border-radius:3px;padding:22px 24px 28px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,h3{margin:0;line-height:1.2;font-family:'Barlow Semi Condensed','Segoe UI','PingFang HK','Microsoft JhengHei',sans-serif}
+h1{font-size:34px}
+p{margin:0}
+.lang{display:flex;border:2px solid #fff;border-radius:3px}
+.lang button{font:inherit;font-weight:600;border:0;background:transparent;color:#fff;min-height:40px;padding:4px 16px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.actions{display:flex;gap:14px 22px;align-items:center;flex-wrap:wrap}
+.download{background:#fff;color:var(--accent);font-weight:700;font-size:20px;text-decoration:none;padding:14px 24px;border-radius:3px}
+.guide{color:#fff}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
+section{background:#fff;border:1px solid var(--line);border-radius:3px;margin-top:20px;padding:22px 24px;display:grid;gap:16px}
+h2{font-size:25px;border-bottom:3px solid var(--rule);padding-bottom:8px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:step}
+li{counter-increment:step;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px}
+li::before{content:counter(step);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center}
+h3{font-size:19px;padding-top:4px}
+li p{grid-column:2}
+code{background:#eef2ec;padding:0 4px;overflow-wrap:anywhere}
+details{border:1px solid var(--line);border-radius:3px;padding:0 14px}
+summary{cursor:pointer;font-weight:600;padding:12px 0}
+details p{padding-bottom:14px}
+.note{background:#fff3d6;border-left:3px solid #c98a0b;padding:10px 14px}
+footer{margin-top:20px;font-size:15px;color:var(--muted)}
+footer a{color:var(--accent)}
+@media (max-width:520px){header,section{padding-left:16px;padding-right:16px}.download{width:100%;text-align:center}li{grid-template-columns:30px minmax(0,1fr);column-gap:10px}li::before{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><h1>find-my-job</h1>
+    <div class="lang" role="group" aria-label="語言 / Language">
+      <button type="button" data-set="zh" aria-pressed="true">中文</button><button type="button" data-set="en" aria-pressed="false" lang="en">English</button>
+    </div></div>
+  <p data-l="zh">免費搵工小幫手：搵工、幫工作打分、寫 CV 同 cover letter、答申請表、準備面試。喺你部電腦用，AI 功能要上網同一條免費 NVIDIA key。</p><p data-l="en" lang="en">A free job search helper: find jobs, score them against your CV, write a CV and cover letter, answer application questions and prepare for interviews. It runs on your computer. The AI features need the internet and a free NVIDIA key.</p>
+  <div class="actions">
+    <a class="download" href="https://github.com/jchodev/find-my-job/releases/latest/download/find-my-job-windows.zip"><span data-l="zh">下載 Windows 版</span><span data-l="en" lang="en">Download for Windows</span></a>
+    <a class="guide" href="https://github.com/jchodev/find-my-job/releases/latest/download/find-my-job-guide.pdf"><span data-l="zh">下載指南（PDF）</span><span data-l="en" lang="en">Download the guide (PDF)</span></a>
+  </div>
+  <p data-l="zh">Windows 10 / 11（64-bit）。唔使安裝任何嘢。介面係英文。</p><p data-l="en" lang="en">Windows 10 or 11 (64-bit). Nothing to install.</p>
+</header>
+
+<main>
+<section>
+  <h2><span data-l="zh">開始</span><span data-l="en" lang="en">Start</span></h2>
+  <ol>
+    <li><h3><span data-l="zh">解壓之前：Unblock</span><span data-l="en" lang="en">Before unzipping: unblock</span></h3>
+      <p data-l="zh">右掣 <b>find-my-job-windows.zip</b> → <b>Properties（內容）</b> → 下面如有 <b>Unblock（解除封鎖）</b> 就剔 → <b>OK</b>。冇呢個格就跳過。只對你信得過嘅檔案咁做。</p><p data-l="en" lang="en">Right-click the zip → <b>Properties</b> → if there is an <b>Unblock</b> box, tick it → <b>OK</b>. No box? Skip this. Only do this for a file you trust.</p></li>
+    <li><h3><span data-l="zh">解壓</span><span data-l="en" lang="en">Unzip</span></h3>
+      <p data-l="zh">右掣個 zip → <b>Extract All（解壓縮全部）</b>。揀一個唔係 OneDrive 嘅位置（你嘅 CV 同 key 會存喺入面）。</p><p data-l="en" lang="en">Right-click the zip → <b>Extract All</b>. Choose a place outside OneDrive, because your CV and key are saved inside.</p></li>
+    <li><h3><span data-l="zh">開 app</span><span data-l="en" lang="en">Open the app</span></h3>
+      <p data-l="zh">喺新 folder 撳兩下 <b>start.bat</b>（可能只顯示 <b>start</b>，類型係 Windows Batch File）。會出一個黑色視窗，然後瀏覽器打開 app。<b>用緊嘅時候唔好閂黑色視窗。</b></p><p data-l="en" lang="en">In the new folder, double-click <b>start.bat</b> (it may show as <b>start</b>, type “Windows Batch File”). A black window opens, then your browser. <b>Keep the black window open.</b></p></li>
+    <li><h3><span data-l="zh">NVIDIA API key（第一次先要）</span><span data-l="en" lang="en">NVIDIA API key (first time only)</span></h3>
+      <p data-l="zh">開 <code>https://build.nvidia.com</code> → 登入或開免費 account（可能要驗證 email 或電話）→ 右上角個人 menu → <b>API Keys</b> → <b>Generate API Key</b> → 即刻 copy（<code>nvapi-</code> 開頭）→ 貼入 app → <b>Check key</b>。條 key 唔好比其他人。</p><p data-l="en" lang="en">Sign in or create a free account (you may need to verify your email or phone) → profile menu → <b>API Keys</b> → <b>Generate API Key</b> → copy it straight away → paste it in the app → <b>Check key</b>. Do not share the key.</p></li>
+    <li><h3><span data-l="zh">CV</span><span data-l="en" lang="en">CV</span></h3>
+      <p data-l="zh"><b>上載前先刪走個人資料</b>：姓名、email、電話、地址。上載 Word 或 PDF → 檢查文字 → <b>Create cv.md</b> → 再檢查 → <b>Save CV</b>。儲存咗先用到 Find Job 同 Add Job。</p><p data-l="en" lang="en"><b>First remove your personal details</b>: name, email, phone, address. Upload Word or PDF → check the text → <b>Create cv.md</b> → check again → <b>Save CV</b>. This unlocks Find Job and Add Job.</p></li>
+    <li><h3><span data-l="zh">搵工</span><span data-l="en" lang="en">Find jobs</span></h3>
+      <p data-l="zh"><b>Find Job</b>：改 job title（<b>Add job title</b> 可以加）同地點 → <b>Open LinkedIn</b> 或 <b>Open Indeed</b>。</p><p data-l="en" lang="en"><b>Find Job</b>: set your job titles (<b>Add job title</b> for more) and location → <b>Open LinkedIn</b> or <b>Open Indeed</b>.</p></li>
+    <li><h3><span data-l="zh">打分同出文件</span><span data-l="en" lang="en">Score and write documents</span></h3>
+      <p data-l="zh">見到啱嘅工 → <b>Add Job</b> → 填職位、公司、link，貼上成份工作描述（JD）→ <b>Add job</b> → <b>Score against my CV</b>（1–5 分）。工作頁有 4 頁：Score、CV &amp; cover letter、Application questions、Interview prepare。喺第 2 頁撳 <b>Create CV and cover letter</b>。</p><p data-l="en" lang="en">Found a job? <b>Add Job</b> → title, company, link, paste the whole job description → <b>Add job</b> → <b>Score against my CV</b> (1 to 5). The job page has four tabs; on <b>CV &amp; cover letter</b>, select <b>Create CV and cover letter</b>.</p></li>
+    <li><h3><span data-l="zh">下載，自己申請</span><span data-l="en" lang="en">Download, then apply yourself</span></h3>
+      <p data-l="zh">逐行檢查 AI 寫嘅嘢（可能有錯），將 <code>[Your name]</code> 等改成你嘅資料 → <b>Download Word</b> 或 <b>Download PDF</b>。app 唔會幫你申請。</p><p data-l="en" lang="en">Check every line, as the AI can be wrong. Replace <code>[Your name]</code> and the other brackets → <b>Download Word</b> or <b>Download PDF</b>. The app never applies for you.</p></li>
+    <li><h3><span data-l="zh">申請表問題</span><span data-l="en" lang="en">Application questions</span></h3>
+      <p data-l="zh"><b>Application questions</b> 頁 → <b>Add question</b> → 貼問題 → <b>AI suggest</b>（再撳會蓋過舊答案）。AI 會跟問題寫嘅字數；想自己定就剔 <b>Set word limit</b>。有 ⚠️ 就檢查長度。簽證、薪金、健康等問題要自己答。</p><p data-l="en" lang="en"><b>Add question</b> → paste it → <b>AI suggest</b> (selecting again replaces the answer). The AI follows a limit written in the question, or tick <b>Set word limit</b>. ⚠️ means check the length. Answer visa, salary and health questions yourself.</p></li>
+    <li><h3><span data-l="zh">收到面試通知</span><span data-l="en" lang="en">Got an interview?</span></h3>
+      <p data-l="zh">左邊撳 <b>Prepare Interview</b> → 揀工 → <b>Prepare</b> → <b>Add question</b> → <b>AI gen Question</b>（或者自己打）→ <b>AI gen Answer</b> 出 STAR 大綱，一條一條做。再撳會換新。[括號] 位要填返真實經歷。</p><p data-l="en" lang="en"><b>Prepare Interview</b> → choose the job → <b>Prepare</b> → <b>Add question</b> → <b>AI gen Question</b> (or type your own) → <b>AI gen Answer</b> for a STAR outline, one question at a time. Select again for a new one. Fill the [brackets] with what really happened.</p></li>
+    <li><h3><span data-l="zh">更新規則（想用先用）</span><span data-l="en" lang="en">Update the rules (optional)</span></h3>
+      <p data-l="zh">左邊撳 <b>Update</b> → 睇版本。有新規則：AI 用中英文講改咗咩 → <b>Update</b> 或 <b>Cancel</b>。只改 AI 打分同寫作規則（來自 career-ops），app 本身唔變。還原撳 <b>Reset to built-in rules</b>。</p><p data-l="en" lang="en"><b>Update</b> shows your version. New rules? Read what changes → <b>Update</b> or <b>Cancel</b>. Only the AI’s scoring and writing rules (from career-ops) change, not the app. To undo: <b>Reset to built-in rules</b>.</p></li>
+  </ol>
+  <p class="note" data-l="zh"><b>收工：</b>閂黑色視窗。下次再撳兩下 start.bat。</p><p class="note" data-l="en" lang="en"><b>When you finish:</b> close the black window. Next time, double-click start.bat again.</p>
+</section>
+
+<section>
+  <h2><span data-l="zh">有問題？</span><span data-l="en" lang="en">If something goes wrong</span></h2>
+    <details><summary><span data-l="zh">Windows 唔畀開</span><span data-l="en" lang="en">Windows blocks it</span></summary>
+      <p data-l="zh">刪咗解壓出嚟嘅 folder，由第 1 步再做。仲係唔得就搵介紹你用嘅人。唔好閂 Windows 嘅安全功能。</p><p data-l="en" lang="en">Delete the unzipped folder and start again from step 1. Still blocked? Ask the person who told you about the app. Do not turn off Windows security.</p></details>
+    <details><summary><span data-l="zh">瀏覽器冇自動開</span><span data-l="en" lang="en">The browser does not open</span></summary>
+      <p data-l="zh">手動開 <code>http://127.0.0.1:4823</code>，或睇黑色視窗顯示嘅網址。</p><p data-l="en" lang="en">Open <code>http://127.0.0.1:4823</code>, or the address shown in the black window.</p></details>
+    <details><summary><span data-l="zh">AI 好慢或者出 error</span><span data-l="en" lang="en">The AI is slow or shows an error</span></summary>
+      <p data-l="zh">檢查上網，等一陣再試。NVIDIA 免費用量有限制。</p><p data-l="en" lang="en">Check your internet and try again later. Free NVIDIA use has limits.</p></details>
+    <details><summary><span data-l="zh">想全部刪走</span><span data-l="en" lang="en">Delete everything</span></summary>
+      <p data-l="zh">左邊 menu 撳 <b>Clear</b> → <b>Yes</b>。刪 CV、key、所有工作紀錄，冇得復原。</p><p data-l="en" lang="en">Choose <b>Clear</b> in the left menu → <b>Yes</b>. It removes your CV, key and jobs. This cannot be undone.</p></details>
+    <details><summary><span data-l="zh">收到新版本</span><span data-l="en" lang="en">You get a new version</span></summary>
+      <p data-l="zh">先閂黑色視窗，將舊 folder 入面嘅 <b>data</b> folder copy 去新 folder。</p><p data-l="en" lang="en">Close the black window, then copy the <b>data</b> folder from the old folder into the new one.</p></details>
+</section>
+
+<section>
+  <h2><span data-l="zh">私隱</span><span data-l="en" lang="en">Privacy</span></h2>
+  <p data-l="zh">CV、key 同工作紀錄存喺你部機嘅 <b>data</b> folder，唔好分享。用 AI 功能時，CV 文字、工作描述同你嘅問題會傳去 NVIDIA。撳 <b>Update</b> 會由 GitHub 下載規則，再傳去 NVIDIA 解釋（唔包 CV）。</p><p data-l="en" lang="en">Your CV, key and jobs are saved in the <b>data</b> folder on your computer. Do not share it. When you use an AI feature, your CV text, the job description and your questions are sent to NVIDIA. <b>Update</b> downloads rules from GitHub and sends them to NVIDIA to be explained (not your CV).</p>
+</section>
+</main>
+
+<footer>
+  <p><a href="https://github.com/jchodev/find-my-job">GitHub</a> · <span data-l="zh">AI 打分同寫作規則來自 <a href="https://github.com/career-ops-hq/career-ops">career-ops</a>（MIT license）。</span><span data-l="en" lang="en">The AI's scoring and writing rules come from <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> (MIT licence).</span></p>
+</footer>
+</div>
+<script>
+const set = lang => {
+  const root = document.documentElement;
+  root.dataset.lang = lang; root.lang = lang === 'en' ? 'en' : 'zh-Hant-HK';
+  document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === lang));
+};
+document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+  set(b.dataset.set);
+  try { localStorage.setItem('lang', b.dataset.set); } catch {}
+}));
+try { if (localStorage.getItem('lang') === 'en') set('en'); } catch {}
+</script>
+</body>
+</html>

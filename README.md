@@ -27,14 +27,14 @@ The first start needs the internet to set up PDF reading.
 | **Find Job** | Your tracker and your job titles (add or remove them, up to 20). Each title has buttons that open LinkedIn and Indeed searches. |
 | **Add Job** | Add a job and paste its job description. |
 | **Prepare Interview** | Choose a job in Interested, Applied or Interview and open its interview preparation. |
-| Job page | Four tabs: **Score** (1 to 5 with reasons), **CV & cover letter** (Word or PDF), **Application questions**, **Interview prep**. |
+| Job page | Four tabs: **Score** (1 to 5 with reasons), **CV & cover letter** (Word or PDF), **Application questions**, **Interview prepare**. |
 | **Update** | Gets the latest scoring and writing rules from [career-ops](https://github.com/career-ops-hq/career-ops), explains the changes in English and Chinese, and asks before using them. |
 
 ### Application questions and interview preparation
 
 - **Application questions:** paste a question and select **AI suggest**. A length written in the question is followed; **Set word limit** replaces it. The app counts the words itself, asks the AI once to rewrite if it misses, then shows ⚠️. Selecting **AI suggest** again replaces the answer.
 - Questions about visas, salary, health and other personal matters are left for you to answer.
-- **Interview prep:** **Suggest questions**, then **AI suggest** on each for a STAR outline.
+- **Interview prepare:** **Add question**, then **AI gen Question** (or type your own) and **AI gen Answer** for a STAR outline, one question at a time. A new question is different from the others on the list and clears that box’s old answer. Replacing your own words or an answer needs a second select.
 - The AI is only used when you select an AI button. AI answers can be wrong.
 
 ### About Update
@@ -53,7 +53,7 @@ The `test-data` folder has a made-up CV (`test-resume.docx` and `test-resume.pdf
 ## Your privacy
 
 - The app only listens on your own computer.
-- When you use an AI feature, your CV text, the job description and any question you ask about are sent to NVIDIA.
+- When you use an AI feature, your CV text, the job description and your questions are sent to NVIDIA.
 - Before sending the CV, the app removes email addresses, UK phone numbers, postcodes and LinkedIn links that it recognises. **It cannot find your name or street address. Remove those yourself.**
 - **Update** downloads from GitHub and sends only the career-ops rule text to NVIDIA to explain it. Your CV is not sent.
 - Your API key, CV and jobs are saved as plain files in the `data` folder. Do not share that folder.
@@ -88,4 +88,15 @@ Your `data` folder (key, CV, jobs) is never put in the package. Send `find-my-jo
 
 ## Releases
 
-Every push to `main` runs `.github/workflows/release.yml`: it runs the tests, builds the Windows package and publishes it as a new release (`v1.0.<run number>`). If a test fails, nothing is released.
+A push to `main` runs `.github/workflows/release.yml`: it runs the tests, builds the Windows package and publishes it as a new release (`v1.0.<run number>`). If a test fails, nothing is released. A push that only changes the download page (`site/`) makes no release.
+
+## Download page
+
+`site/public/index.html` is a Chinese and English page with the download button. The button always points at the newest release. Cloudflare publishes it after each push:
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create application** → **GitHub**. Give access to this repository only.
+2. Project name `find-my-job` (it must match `name` in `site/wrangler.jsonc`).
+3. Root directory `site`, build command empty, deploy command `npx wrangler deploy`.
+4. After the first deploy: **Settings** → **Build** → **Build watch paths** → include `site/*`.
+
+When the app changes, update `docs/guide.html` and this page together.
