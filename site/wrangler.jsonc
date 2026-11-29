@@ -1,7 +1,0 @@
-// Cloudflare publishes the files in ./public. There is no server code.
-// "name" must be the same as the project name in the Cloudflare dashboard.
-{
-  "name": "find-my-job",
-  "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./public" }
-}

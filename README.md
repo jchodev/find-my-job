@@ -88,15 +88,10 @@ Your `data` folder (key, CV, jobs) is never put in the package. Send `find-my-jo
 
 ## Releases
 
-A push to `main` runs `.github/workflows/release.yml`: it runs the tests, builds the Windows package and publishes it as a new release (`v1.0.<run number>`). If a test fails, nothing is released. A push that only changes the download page (`site/`) makes no release.
+A push to `main` runs `.github/workflows/release.yml`: it runs the tests, builds the Windows package and publishes it as a new release (`v1.0.<run number>`). If a test fails, nothing is released. A push that only changes the download page (`docs/index.html`) makes no release.
 
 ## Download page
 
-`site/public/index.html` is a Chinese and English page with the download button. The button always points at the newest release. Cloudflare publishes it after each push:
-
-1. Cloudflare dashboard → **Workers & Pages** → **Create application** → **GitHub**. Give access to this repository only.
-2. Project name `find-my-job` (it must match `name` in `site/wrangler.jsonc`).
-3. Root directory `site`, build command empty, deploy command `npx wrangler deploy`.
-4. After the first deploy: **Settings** → **Build** → **Build watch paths** → include `site/*`.
+`docs/index.html` is a Chinese and English page with the download button. The button always points at the newest release. GitHub Pages publishes it after each push to `main`. To set it up once: repository **Settings** → **Pages** → **Source**: **Deploy from a branch** → branch `main`, folder `/docs` → **Save**. The page is at https://jchodev.github.io/find-my-job/.
 
 When the app changes, update `docs/guide.html` and this page together.
