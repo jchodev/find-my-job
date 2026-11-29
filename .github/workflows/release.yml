@@ -1,4 +1,4 @@
-# Every push to main (except download page changes): test, build the Windows package, publish it as a new release.
+# Every push to main (except download page changes): test, build the Windows and Mac package, publish it as a new release.
 name: Release
 
 on:
@@ -49,8 +49,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v1.0.$GITHUB_RUN_NUMBER" \
-            "$RUNNER_TEMP/dist/find-my-job-windows.zip" \
+            "$RUNNER_TEMP/dist/find-my-job.zip" \
             "$RUNNER_TEMP/dist/find-my-job-guide.pdf" \
             --target "$GITHUB_SHA" \
             --title "find-my-job v1.0.$GITHUB_RUN_NUMBER" \
-            --notes "Download **find-my-job-windows.zip** (Windows 10 or 11, 64-bit) and read **find-my-job-guide.pdf**. Nothing else to install."
+            --notes "Download **find-my-job.zip** and read **find-my-job-guide.pdf**. Windows 10 or 11 (64-bit): nothing else to install. Mac (macOS 13.5 or newer): install Node.js first, then open start.command."

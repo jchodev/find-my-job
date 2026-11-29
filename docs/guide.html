@@ -9,7 +9,7 @@ body{font-family:Inter,"Noto Sans CJK HK",sans-serif;color:#1a2420;font-size:9.8
 h1{font-size:21pt;margin:0 0 2mm;color:#b0125f}
 h2{font-size:13pt;margin:3.5mm 0 2mm;padding-bottom:1mm;border-bottom:2.5px solid #b0125f}
 .step{display:grid;grid-template-columns:9mm 1fr;margin:0 0 2.4mm;break-inside:avoid}
-.n{width:6.5mm;height:6.5mm;border-radius:50%;background:#b0125f;color:#fff;font-weight:700;text-align:center;line-height:6.5mm;font-size:10pt}
+.n{width:6.5mm;height:6.5mm;border-radius:50%;font-size:8.5pt!important;background:#b0125f;color:#fff;font-weight:700;text-align:center;line-height:6.5mm;font-size:10pt}
 h3{margin:0 0 .8mm;font-size:11.5pt}
 p{margin:0 0 .6mm}
 .en{color:#46554e}
@@ -23,22 +23,42 @@ code{font-size:10pt;background:#eef2ec;padding:0 1mm}
 </head>
 <body>
 <h1>find-my-job 使用指南 / User guide</h1>
-<p>Windows 10 / 11（64-bit）。唔使安裝任何嘢，用 AI 功能時要上網。</p>
-<p class="en">Windows 10 or 11 (64-bit). Nothing to install. The AI features need the internet.</p>
+<p>同一個 <b>find-my-job.zip</b>，Windows 同 Mac 都用得。Windows 10 / 11（64-bit）唔使安裝任何嘢；Mac（macOS 13.5 或以上）要先裝 Node.js。用 AI 功能時要上網。</p>
+<p class="en">One <b>find-my-job.zip</b> for Windows and Mac. Windows 10 or 11 (64-bit): nothing to install. Mac (macOS 13.5 or newer): install Node.js first. The AI features need the internet.</p>
+<p><b>Windows：</b>做 W1–W3。<b>Mac：</b>做 M1–M3。之後兩邊一樣，由第 4 步開始。</p>
+<p class="en"><b>Windows:</b> do W1 to W3. <b>Mac:</b> do M1 to M3. Then both continue from step 4.</p>
 
-<h2>開始 / Start</h2>
+<h2>Windows 開始 / Start on Windows</h2>
 
-<div class="step"><div class="n">1</div><div><h3>解壓之前：Unblock / Before unzipping: unblock</h3>
-<p>右掣 <b>find-my-job-windows.zip</b> → <b>Properties（內容）</b> → 下面如有 <b>Unblock（解除封鎖）</b> 就剔 → <b>OK</b>。冇呢個格就跳過。只對你信得過嘅人寄嚟嘅檔案咁做。</p>
+<div class="step"><div class="n">W1</div><div><h3>解壓之前：Unblock / Before unzipping: unblock</h3>
+<p>右掣 <b>find-my-job.zip</b> → <b>Properties（內容）</b> → 下面如有 <b>Unblock（解除封鎖）</b> 就剔 → <b>OK</b>。冇呢個格就跳過。只對你信得過嘅人寄嚟嘅檔案咁做。</p>
 <p class="en">Right-click the zip → <b>Properties</b> → if there is an <b>Unblock</b> box, tick it → <b>OK</b>. No box? Skip this. Only do this for a file from someone you trust.</p></div></div>
 
-<div class="step"><div class="n">2</div><div><h3>解壓 / Unzip</h3>
+<div class="step"><div class="n">W2</div><div><h3>解壓 / Unzip</h3>
 <p>右掣個 zip → <b>Extract All（解壓縮全部）</b>。揀一個唔係 OneDrive 嘅位置（你嘅 CV 同 key 會存喺入面）。</p>
 <p class="en">Right-click the zip → <b>Extract All</b>. Choose a place outside OneDrive, because your CV and key are saved inside.</p></div></div>
 
-<div class="step"><div class="n">3</div><div><h3>開 app / Open the app</h3>
-<p>喺新 folder 撳兩下 <b>start.bat</b>（可能只顯示 <b>start</b>，類型係 Windows Batch File）。會出一個黑色視窗，然後瀏覽器打開 app。<b>用緊嘅時候唔好閂黑色視窗。</b></p>
-<p class="en">In the new folder, double-click <b>start.bat</b> (it may show as <b>start</b>, type “Windows Batch File”). A black window opens, then your browser. <b>Keep the black window open.</b></p></div></div>
+<div class="step"><div class="n">W3</div><div><h3>開 app / Open the app</h3>
+<p>喺新 folder 撳兩下 <b>start.bat</b>（可能只顯示 <b>start</b>，類型係 Windows Batch File）。會出一個黑色視窗，然後瀏覽器打開 app。<b>用緊嘅時候唔好閂黑色視窗。</b>（start.command 同 start.sh 係 Mac 用，唔使理。）</p>
+<p class="en">In the new folder, double-click <b>start.bat</b> (it may show as <b>start</b>, type “Windows Batch File”). A black window opens, then your browser. <b>Keep the black window open.</b> (start.command and start.sh are for Mac; ignore them.)</p></div></div>
+
+<h2>Mac 開始 / Start on a Mac</h2>
+
+<div class="step"><div class="n">M1</div><div><h3>裝 Node.js（只做一次）/ Install Node.js (once)</h3>
+<p>開 <code>https://nodejs.org/en/download</code> → 揀 <b>LTS</b> 版 → 下載 <b>macOS Installer（.pkg）</b> → 撳兩下 → 跟指示裝好。</p>
+<p class="en">Open the page → choose the <b>LTS</b> version → download the <b>macOS Installer (.pkg)</b> → double-click it and follow the steps.</p></div></div>
+
+<div class="step"><div class="n">M2</div><div><h3>解壓 / Unzip</h3>
+<p>撳兩下 <b>find-my-job.zip</b>（Safari 可能已經自動解壓），會見到 <b>find-my-job</b> folder。唔好放喺 iCloud Drive（你嘅 CV 同 key 會存喺入面）。</p>
+<p class="en">Double-click <b>find-my-job.zip</b> (Safari may have unzipped it already). You get a <b>find-my-job</b> folder. Keep it outside iCloud Drive, because your CV and key are saved inside.</p></div></div>
+
+<div class="step"><div class="n">M3</div><div><h3>開 app / Open the app</h3>
+<p>撳兩下 <b>start.command</b>。第一次 Mac 會擋：撳 <b>Done</b>（唔好揀 Move to Trash）→ <b>System Settings</b> → <b>Privacy &amp; Security</b> → 拉落 <b>Security</b> → <b>Open Anyway</b> → <b>Open</b>（可能要輸入 Mac 密碼）。舊版 macOS 可能只需右掣 → <b>Open</b>。如問 Terminal 可唔可以用個 folder，撳 <b>Allow</b>。只對你信得過嘅檔案咁做。</p>
+<p>會出一個 <b>Terminal</b> 視窗，然後瀏覽器打開 app。<b>用緊嘅時候唔好閂佢。</b></p>
+<p class="en">Double-click <b>start.command</b>. The first time, the Mac blocks it: choose <b>Done</b> (not Move to Trash) → <b>System Settings</b> → <b>Privacy &amp; Security</b> → under <b>Security</b>, <b>Open Anyway</b> → <b>Open</b> (your Mac password may be needed). On older macOS, right-click → <b>Open</b> may be enough. If asked to let Terminal use the folder, choose <b>Allow</b>. Only do this for a file you trust.</p>
+<p class="en">A <b>Terminal</b> window opens, then your browser. <b>Keep it open.</b></p></div></div>
+
+<h2>之後兩邊一樣 / Then, on both</h2>
 
 <div class="step"><div class="n">4</div><div><h3>NVIDIA API key（第一次先要 / first time only）</h3>
 <p>開 <code>https://build.nvidia.com</code> → 登入或開免費 account（可能要驗證 email 或電話）→ 右上角個人 menu → <b>API Keys</b> → <b>Generate API Key</b> → 即刻 copy（<code>nvapi-</code> 開頭）→ 貼入 app → <b>Check key</b>。條 key 唔好比其他人。</p>
@@ -72,15 +92,17 @@ code{font-size:10pt;background:#eef2ec;padding:0 1mm}
 <p>左邊撳 <b>Update</b> → 睇版本。有新規則：AI 用中英文講改咗咩 → <b>Update</b> 或 <b>Cancel</b>。只改 AI 打分同寫作規則（來自 career-ops），app 本身唔變。還原撳 <b>Reset to built-in rules</b>。</p>
 <p class="en"><b>Update</b> shows your version. New rules? Read what changes → <b>Update</b> or <b>Cancel</b>. Only the AI’s scoring and writing rules (from career-ops) change, not the app. To undo: <b>Reset to built-in rules</b>.</p></div></div>
 
-<p class="warn"><b>收工：</b>閂黑色視窗。下次再撳兩下 start.bat。<br><b>When you finish:</b> close the black window. Next time, double-click start.bat again.</p>
+<p class="warn"><b>收工：</b>閂 app 個視窗（Windows 黑色視窗；Mac Terminal，如有提示就撳 Terminate）。下次再撳兩下 start.bat（Windows）或 start.command（Mac）。<br><b>When you finish:</b> close the app’s window (the black window on Windows; Terminal on a Mac, choosing Terminate if asked). Next time, double-click start.bat or start.command again.</p>
 
 <h2>有問題 / If something goes wrong</h2>
 <table>
-<tr><td><b>Windows 唔畀開</b><br>刪咗解壓出嚟嘅 folder，由第 1 步再做。仲係唔得就搵寄俾你嘅人。唔好閂 Windows 嘅安全功能。</td><td class="en"><b>Windows blocks it</b><br>Delete the unzipped folder and start again from step 1. Still blocked? Ask the sender. Do not turn off Windows security.</td></tr>
-<tr><td><b>瀏覽器冇自動開</b><br>手動開 <code>http://127.0.0.1:4823</code>，或睇黑色視窗顯示嘅網址。</td><td class="en"><b>The browser does not open</b><br>Open <code>http://127.0.0.1:4823</code>, or the address shown in the black window.</td></tr>
+<tr><td><b>Windows 唔畀開</b><br>刪咗解壓出嚟嘅 folder，由 W1 再做。仲係唔得就搵寄俾你嘅人。唔好閂 Windows 嘅安全功能。</td><td class="en"><b>Windows blocks it</b><br>Delete the unzipped folder and start again from W1. Still blocked? Ask the sender. Do not turn off Windows security.</td></tr>
+<tr><td><b>Mac 話 Node.js is not installed</b><br>做 M1，再撳兩下 <b>start.command</b>。</td><td class="en"><b>The Mac says Node.js is not installed</b><br>Do step M1, then double-click <b>start.command</b> again.</td></tr>
+<tr><td><b>Mac 話冇權限開 start.command</b><br>開 <b>Terminal</b> → 打 <code>sh</code> 加一個空格 → 將 <b>start.command</b> 拖入去 → 撳 Enter。</td><td class="en"><b>The Mac says you lack permission</b><br>Open <b>Terminal</b> → type <code>sh</code> and a space → drag <b>start.command</b> into it → press Enter.</td></tr>
+<tr><td><b>瀏覽器冇自動開</b><br>手動開 <code>http://127.0.0.1:4823</code>，或睇 app 視窗顯示嘅網址。</td><td class="en"><b>The browser does not open</b><br>Open <code>http://127.0.0.1:4823</code>, or the address shown in the app’s window.</td></tr>
 <tr><td><b>AI 好慢或者出 error</b><br>檢查上網，等一陣再試。NVIDIA 免費用量有限制。</td><td class="en"><b>The AI is slow or shows an error</b><br>Check your internet and try again later. Free NVIDIA use has limits.</td></tr>
 <tr><td><b>想全部刪走</b><br>左邊 menu 撳 <b>Clear</b> → <b>Yes</b>。刪 CV、key、所有工作紀錄，冇得復原。</td><td class="en"><b>Delete everything</b><br>Choose <b>Clear</b> in the left menu → <b>Yes</b>. It removes your CV, key and jobs. This cannot be undone.</td></tr>
-<tr><td><b>收到新版本</b><br>先閂黑色視窗，將舊 folder 入面嘅 <b>data</b> folder copy 去新 folder。</td><td class="en"><b>You get a new version</b><br>Close the black window, then copy the <b>data</b> folder from the old folder into the new one.</td></tr>
+<tr><td><b>收到新版本</b><br>先閂 app 個視窗，將舊 folder 入面嘅 <b>data</b> folder copy 去新 folder。</td><td class="en"><b>You get a new version</b><br>Close the app’s window, then copy the <b>data</b> folder from the old folder into the new one.</td></tr>
 </table>
 
 <h2>私隱 / Privacy</h2>

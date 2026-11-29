@@ -4,22 +4,24 @@ A small job search helper that runs on your own computer.
 
 **Download page (中文｜English):** https://jchodev.github.io/find-my-job/
 
-## Download for Windows
+## Download for Windows and Mac
 
-Get `find-my-job-windows.zip` and `find-my-job-guide.pdf` from the [latest release](https://github.com/jchodev/find-my-job/releases/latest).
+Get `find-my-job.zip` and `find-my-job-guide.pdf` from the [latest release](https://github.com/jchodev/find-my-job/releases/latest). The same zip works on both.
+
+| | Needs | Open with |
+|---|---|---|
+| **Windows** 10 or 11, 64-bit | Nothing to install | **start.bat** |
+| **Mac**, macOS 13.5 or newer | **Node.js 24 or newer** (the LTS version) from https://nodejs.org | **start.command** |
 
 ## Start
 
-**Using the Windows package (`find-my-job-windows.zip`)?** Nothing to install. Follow `find-my-job-guide.pdf`.
+1. Unzip the download. `find-my-job-guide.pdf` has every step.
+2. Mac only, once: install Node.js.
+3. Double-click **start.bat** (Windows) or **start.command** (Mac). The first time, a Mac blocks it: open **System Settings** → **Privacy & Security** → **Open Anyway**.
+4. Your browser opens the app. Keep the app's window (the black window, or Terminal) open while you use it.
+5. Follow the steps on the first page to get a free NVIDIA API key.
 
-**Running from this folder:**
-
-1. Install **Node.js 24 or newer** (the LTS version) from https://nodejs.org. Do this once.
-2. Windows: double-click **start.bat**. Mac: run `./start.sh` in Terminal, or double-click **start.command**.
-3. Your browser opens the app. Keep the black window open while you use it.
-4. Follow the steps on the first page to get a free NVIDIA API key.
-
-The first start needs the internet to set up PDF reading.
+**Running from the source code instead of the download:** install Node.js, then start the same way. The first start needs the internet to set up PDF reading.
 
 ## Use
 
@@ -75,9 +77,9 @@ The `test-data` folder has a made-up CV (`test-resume.docx` and `test-resume.pdf
 - **PDF reading is not set up:** run `npm install` in this folder, or upload a Word file.
 - **Start again from nothing:** choose **Clear** in the left menu, then **Yes**. It deletes your CV, API key, jobs, search settings and downloaded rules; files you already downloaded stay. This does not cancel your key at NVIDIA; you can delete it on build.nvidia.com.
 
-## Make the Windows package
+## Make the download package
 
-On your Mac, run `./build-windows.sh`. It makes `../dist/find-my-job-windows.zip`, which includes Node.js and PDF reading, so the other person installs nothing. It needs:
+On your Mac, run `./build-windows.sh`. It makes `../dist/find-my-job.zip` for Windows and Mac. PDF reading is included. Windows also gets Node.js inside the package; Mac users install it themselves. It needs:
 
 - `node.exe` and `LICENSE` from the official Windows zip on nodejs.org, in `../downloads-node/node/`
 - PDF reading set up here (run `./start.sh` once)
@@ -90,7 +92,7 @@ Your `data` folder (key, CV, jobs) is never put in the package. Send `find-my-jo
 
 ## Releases
 
-A push to `main` runs `.github/workflows/release.yml`: it runs the tests, builds the Windows package and publishes it as a new release (`v1.0.<run number>`). If a test fails, nothing is released. A push that only changes the download page (`docs/index.html`) makes no release.
+A push to `main` runs `.github/workflows/release.yml`: it runs the tests, builds the package and publishes it as a new release (`v1.0.<run number>`). If a test fails, nothing is released. A push that only changes the download page (`docs/index.html`) makes no release.
 
 ## Download page
 

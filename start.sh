@@ -1,9 +1,10 @@
 #!/bin/sh
-# Starts find-my-job on a Mac (or Linux). Run it with:  ./start.sh
+# Starts find-my-job on a Mac (or Linux). On a Mac, double-click start.command.
 cd "$(dirname "$0")" || exit 1
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js is not installed. Install version 24 or newer from https://nodejs.org"
+  echo "Node.js is not installed."
+  echo "Install the LTS version (24 or newer) from https://nodejs.org, then double-click start.command again."
   exit 1
 fi
 

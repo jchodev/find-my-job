@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK" data-lang="zh">
+<html lang="zh-Hant-HK" data-lang="zh" data-os="win">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>find-my-job: download for Windows</title>
-<meta name="description" content="A free job search helper that runs on your Windows computer. 免費搵工小幫手，喺你部 Windows 電腦用。">
+<title>find-my-job: download for Windows and Mac</title>
+<meta name="description" content="A free job search helper that runs on your Windows or Mac computer. 免費搵工小幫手，喺你部 Windows 或 Mac 電腦用。">
 <style>
 *{box-sizing:border-box}
 :root{--accent:#b0125f;--line:#9fb7a6;--muted:#4f6257;--ink:#18271f;--rule:#b26a2c}
 body{margin:0;color:var(--ink);font:17px/1.6 Barlow,'Segoe UI','PingFang HK','Microsoft JhengHei',sans-serif;
  background:linear-gradient(#5ba4cf2b 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#5ba4cf2b 1px,transparent 1px) 0 0/48px 48px,#f2f6ee}
 html[data-lang=zh] [data-l=en],html[data-lang=en] [data-l=zh]{display:none}
+html[data-os=win] [data-os-only=mac],html[data-os=mac] [data-os-only=win]{display:none}
 .wrap{max-width:760px;margin:auto;padding:20px 16px 48px}
 header{background:var(--accent);color:#fff;border-radius:3px;padding:22px 24px 28px;display:grid;gap:14px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -31,9 +32,13 @@ li{counter-increment:step;display:grid;grid-template-columns:36px minmax(0,1fr);
 li::before{content:counter(step);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center}
 h3{font-size:19px;padding-top:4px}
 li p{grid-column:2}
+li a{color:var(--accent)}
 code{background:#eef2ec;padding:0 4px;overflow-wrap:anywhere}
 details{border:1px solid var(--line);border-radius:3px;padding:0 14px}
 summary{cursor:pointer;font-weight:600;padding:12px 0}
+.os{display:flex;border:2px solid var(--accent);border-radius:3px;justify-self:start}
+.os button{font:inherit;font-weight:600;border:0;background:#fff;color:var(--accent);min-height:44px;min-width:110px;padding:6px 18px;cursor:pointer}
+.os button[aria-pressed=true]{background:var(--accent);color:#fff}
 details p{padding-bottom:14px}
 .note{background:#fff3d6;border-left:3px solid #c98a0b;padding:10px 14px}
 footer{margin-top:20px;font-size:15px;color:var(--muted)}
@@ -50,22 +55,31 @@ footer a{color:var(--accent)}
     </div></div>
   <p data-l="zh">免費搵工小幫手：搵工、幫工作打分、寫 CV 同 cover letter、答申請表、準備面試。喺你部電腦用，AI 功能要上網同一條免費 NVIDIA key。</p><p data-l="en" lang="en">A free job search helper: find jobs, score them against your CV, write a CV and cover letter, answer application questions and prepare for interviews. It runs on your computer. The AI features need the internet and a free NVIDIA key.</p>
   <div class="actions">
-    <a class="download" href="https://github.com/jchodev/find-my-job/releases/latest/download/find-my-job-windows.zip"><span data-l="zh">下載 Windows 版</span><span data-l="en" lang="en">Download for Windows</span></a>
+    <a class="download" href="https://github.com/jchodev/find-my-job/releases/latest/download/find-my-job.zip"><span data-l="zh">下載（Windows + Mac）</span><span data-l="en" lang="en">Download for Windows and Mac</span></a>
     <a class="guide" href="https://github.com/jchodev/find-my-job/releases/latest/download/find-my-job-guide.pdf"><span data-l="zh">下載指南（PDF）</span><span data-l="en" lang="en">Download the guide (PDF)</span></a>
   </div>
-  <p data-l="zh">Windows 10 / 11（64-bit）。唔使安裝任何嘢。介面係英文。</p><p data-l="en" lang="en">Windows 10 or 11 (64-bit). Nothing to install.</p>
+  <p data-l="zh">Windows 10 / 11（64-bit）：唔使安裝任何嘢。Mac（macOS 13.5 或以上）：要先裝免費嘅 Node.js。介面係英文。</p><p data-l="en" lang="en">Windows 10 or 11 (64-bit): nothing to install. Mac (macOS 13.5 or newer): install the free Node.js first.</p>
 </header>
 
 <main>
 <section>
   <h2><span data-l="zh">開始</span><span data-l="en" lang="en">Start</span></h2>
+  <div class="os" role="group" aria-label="電腦 / Computer">
+    <button type="button" data-set-os="win" aria-pressed="true">Windows</button><button type="button" data-set-os="mac" aria-pressed="false">Mac</button>
+  </div>
   <ol>
-    <li><h3><span data-l="zh">解壓之前：Unblock</span><span data-l="en" lang="en">Before unzipping: unblock</span></h3>
-      <p data-l="zh">右掣 <b>find-my-job-windows.zip</b> → <b>Properties（內容）</b> → 下面如有 <b>Unblock（解除封鎖）</b> 就剔 → <b>OK</b>。冇呢個格就跳過。只對你信得過嘅檔案咁做。</p><p data-l="en" lang="en">Right-click the zip → <b>Properties</b> → if there is an <b>Unblock</b> box, tick it → <b>OK</b>. No box? Skip this. Only do this for a file you trust.</p></li>
-    <li><h3><span data-l="zh">解壓</span><span data-l="en" lang="en">Unzip</span></h3>
+    <li data-os-only="win"><h3><span data-l="zh">解壓之前：Unblock</span><span data-l="en" lang="en">Before unzipping: unblock</span></h3>
+      <p data-l="zh">右掣 <b>find-my-job.zip</b> → <b>Properties（內容）</b> → 下面如有 <b>Unblock（解除封鎖）</b> 就剔 → <b>OK</b>。冇呢個格就跳過。只對你信得過嘅檔案咁做。</p><p data-l="en" lang="en">Right-click the zip → <b>Properties</b> → if there is an <b>Unblock</b> box, tick it → <b>OK</b>. No box? Skip this. Only do this for a file you trust.</p></li>
+    <li data-os-only="win"><h3><span data-l="zh">解壓</span><span data-l="en" lang="en">Unzip</span></h3>
       <p data-l="zh">右掣個 zip → <b>Extract All（解壓縮全部）</b>。揀一個唔係 OneDrive 嘅位置（你嘅 CV 同 key 會存喺入面）。</p><p data-l="en" lang="en">Right-click the zip → <b>Extract All</b>. Choose a place outside OneDrive, because your CV and key are saved inside.</p></li>
-    <li><h3><span data-l="zh">開 app</span><span data-l="en" lang="en">Open the app</span></h3>
-      <p data-l="zh">喺新 folder 撳兩下 <b>start.bat</b>（可能只顯示 <b>start</b>，類型係 Windows Batch File）。會出一個黑色視窗，然後瀏覽器打開 app。<b>用緊嘅時候唔好閂黑色視窗。</b></p><p data-l="en" lang="en">In the new folder, double-click <b>start.bat</b> (it may show as <b>start</b>, type “Windows Batch File”). A black window opens, then your browser. <b>Keep the black window open.</b></p></li>
+    <li data-os-only="win"><h3><span data-l="zh">開 app</span><span data-l="en" lang="en">Open the app</span></h3>
+      <p data-l="zh">喺新 folder 撳兩下 <b>start.bat</b>（可能只顯示 <b>start</b>，類型係 Windows Batch File）。會出一個黑色視窗，然後瀏覽器打開 app。<b>用緊嘅時候唔好閂黑色視窗。</b>（start.command 同 start.sh 係 Mac 用，唔使理。）</p><p data-l="en" lang="en">In the new folder, double-click <b>start.bat</b> (it may show as <b>start</b>, type “Windows Batch File”). A black window opens, then your browser. <b>Keep the black window open.</b> (start.command and start.sh are for Mac; ignore them.)</p></li>
+    <li data-os-only="mac"><h3><span data-l="zh">裝 Node.js（只做一次）</span><span data-l="en" lang="en">Install Node.js (once)</span></h3>
+      <p data-l="zh">開 <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> → 揀 <b>LTS</b> 版 → 下載 <b>macOS Installer（.pkg）</b> → 撳兩下 → 跟指示裝好。</p><p data-l="en" lang="en">Open <a href="https://nodejs.org/en/download">nodejs.org/en/download</a> → choose the <b>LTS</b> version → download the <b>macOS Installer (.pkg)</b> → double-click it and follow the steps.</p></li>
+    <li data-os-only="mac"><h3><span data-l="zh">解壓</span><span data-l="en" lang="en">Unzip</span></h3>
+      <p data-l="zh">撳兩下 <b>find-my-job.zip</b>（Safari 可能已經自動解壓），會見到 <b>find-my-job</b> folder。唔好放喺 iCloud Drive（你嘅 CV 同 key 會存喺入面）。</p><p data-l="en" lang="en">Double-click <b>find-my-job.zip</b> (Safari may have unzipped it already). You get a <b>find-my-job</b> folder. Keep it outside iCloud Drive, because your CV and key are saved inside.</p></li>
+    <li data-os-only="mac"><h3><span data-l="zh">開 app</span><span data-l="en" lang="en">Open the app</span></h3>
+      <p data-l="zh">撳兩下 <b>start.command</b>。第一次 Mac 會擋：撳 <b>Done</b>（唔好揀 Move to Trash）→ <b>System Settings</b> → <b>Privacy &amp; Security</b> → 拉落 <b>Security</b> → <b>Open Anyway</b> → <b>Open</b>（可能要輸入 Mac 密碼）。舊版 macOS 可能只需右掣 → <b>Open</b>。如問 Terminal 可唔可以用個 folder，撳 <b>Allow</b>。只對你信得過嘅檔案咁做。會出一個 <b>Terminal</b> 視窗，然後瀏覽器打開 app。<b>用緊嘅時候唔好閂佢。</b></p><p data-l="en" lang="en">Double-click <b>start.command</b>. The first time, the Mac blocks it: choose <b>Done</b> (not Move to Trash) → <b>System Settings</b> → <b>Privacy &amp; Security</b> → under <b>Security</b>, <b>Open Anyway</b> → <b>Open</b> (your Mac password may be needed). On older macOS, right-click → <b>Open</b> may be enough. If asked to let Terminal use the folder, choose <b>Allow</b>. Only do this for a file you trust. A <b>Terminal</b> window opens, then your browser. <b>Keep it open.</b></p></li>
     <li><h3><span data-l="zh">NVIDIA API key（第一次先要）</span><span data-l="en" lang="en">NVIDIA API key (first time only)</span></h3>
       <p data-l="zh">開 <code>https://build.nvidia.com</code> → 登入或開免費 account（可能要驗證 email 或電話）→ 右上角個人 menu → <b>API Keys</b> → <b>Generate API Key</b> → 即刻 copy（<code>nvapi-</code> 開頭）→ 貼入 app → <b>Check key</b>。條 key 唔好比其他人。</p><p data-l="en" lang="en">Sign in or create a free account (you may need to verify your email or phone) → profile menu → <b>API Keys</b> → <b>Generate API Key</b> → copy it straight away → paste it in the app → <b>Check key</b>. Do not share the key.</p></li>
     <li><h3><span data-l="zh">CV</span><span data-l="en" lang="en">CV</span></h3>
@@ -83,21 +97,26 @@ footer a{color:var(--accent)}
     <li><h3><span data-l="zh">更新規則（想用先用）</span><span data-l="en" lang="en">Update the rules (optional)</span></h3>
       <p data-l="zh">左邊撳 <b>Update</b> → 睇版本。有新規則：AI 用中英文講改咗咩 → <b>Update</b> 或 <b>Cancel</b>。只改 AI 打分同寫作規則（來自 career-ops），app 本身唔變。還原撳 <b>Reset to built-in rules</b>。</p><p data-l="en" lang="en"><b>Update</b> shows your version. New rules? Read what changes → <b>Update</b> or <b>Cancel</b>. Only the AI’s scoring and writing rules (from career-ops) change, not the app. To undo: <b>Reset to built-in rules</b>.</p></li>
   </ol>
-  <p class="note" data-l="zh"><b>收工：</b>閂黑色視窗。下次再撳兩下 start.bat。</p><p class="note" data-l="en" lang="en"><b>When you finish:</b> close the black window. Next time, double-click start.bat again.</p>
+  <p class="note" data-os-only="win" data-l="zh"><b>收工：</b>閂黑色視窗。下次再撳兩下 start.bat。</p><p class="note" data-os-only="win" data-l="en" lang="en"><b>When you finish:</b> close the black window. Next time, double-click start.bat again.</p>
+  <p class="note" data-os-only="mac" data-l="zh"><b>收工：</b>閂 Terminal 視窗（如有提示就撳 Terminate）。下次再撳兩下 start.command。</p><p class="note" data-os-only="mac" data-l="en" lang="en"><b>When you finish:</b> close the Terminal window (choose Terminate if asked). Next time, double-click start.command again.</p>
 </section>
 
 <section>
   <h2><span data-l="zh">有問題？</span><span data-l="en" lang="en">If something goes wrong</span></h2>
     <details><summary><span data-l="zh">Windows 唔畀開</span><span data-l="en" lang="en">Windows blocks it</span></summary>
-      <p data-l="zh">刪咗解壓出嚟嘅 folder，由第 1 步再做。仲係唔得就搵介紹你用嘅人。唔好閂 Windows 嘅安全功能。</p><p data-l="en" lang="en">Delete the unzipped folder and start again from step 1. Still blocked? Ask the person who told you about the app. Do not turn off Windows security.</p></details>
+      <p data-l="zh">刪咗解壓出嚟嘅 folder，由 Windows 第 1 步再做。仲係唔得就搵介紹你用嘅人。唔好閂 Windows 嘅安全功能。</p><p data-l="en" lang="en">Delete the unzipped folder and start again from Windows step 1. Still blocked? Ask the person who told you about the app. Do not turn off Windows security.</p></details>
+    <details><summary><span data-l="zh">Mac 話 Node.js is not installed</span><span data-l="en" lang="en">The Mac says Node.js is not installed</span></summary>
+      <p data-l="zh">做 Mac 第 1 步（裝 Node.js），再撳兩下 <b>start.command</b>。</p><p data-l="en" lang="en">Do Mac step 1 (install Node.js), then double-click <b>start.command</b> again.</p></details>
+    <details><summary><span data-l="zh">Mac 話冇權限開 start.command</span><span data-l="en" lang="en">The Mac says you lack permission</span></summary>
+      <p data-l="zh">開 <b>Terminal</b> → 打 <code>sh</code> 加一個空格 → 將 <b>start.command</b> 拖入去 → 撳 Enter。</p><p data-l="en" lang="en">Open <b>Terminal</b> → type <code>sh</code> and a space → drag <b>start.command</b> into it → press Enter.</p></details>
     <details><summary><span data-l="zh">瀏覽器冇自動開</span><span data-l="en" lang="en">The browser does not open</span></summary>
-      <p data-l="zh">手動開 <code>http://127.0.0.1:4823</code>，或睇黑色視窗顯示嘅網址。</p><p data-l="en" lang="en">Open <code>http://127.0.0.1:4823</code>, or the address shown in the black window.</p></details>
+      <p data-l="zh">手動開 <code>http://127.0.0.1:4823</code>，或睇 app 視窗顯示嘅網址。</p><p data-l="en" lang="en">Open <code>http://127.0.0.1:4823</code>, or the address shown in the app’s window.</p></details>
     <details><summary><span data-l="zh">AI 好慢或者出 error</span><span data-l="en" lang="en">The AI is slow or shows an error</span></summary>
       <p data-l="zh">檢查上網，等一陣再試。NVIDIA 免費用量有限制。</p><p data-l="en" lang="en">Check your internet and try again later. Free NVIDIA use has limits.</p></details>
     <details><summary><span data-l="zh">想全部刪走</span><span data-l="en" lang="en">Delete everything</span></summary>
       <p data-l="zh">左邊 menu 撳 <b>Clear</b> → <b>Yes</b>。刪 CV、key、所有工作紀錄，冇得復原。</p><p data-l="en" lang="en">Choose <b>Clear</b> in the left menu → <b>Yes</b>. It removes your CV, key and jobs. This cannot be undone.</p></details>
     <details><summary><span data-l="zh">收到新版本</span><span data-l="en" lang="en">You get a new version</span></summary>
-      <p data-l="zh">先閂黑色視窗，將舊 folder 入面嘅 <b>data</b> folder copy 去新 folder。</p><p data-l="en" lang="en">Close the black window, then copy the <b>data</b> folder from the old folder into the new one.</p></details>
+      <p data-l="zh">先閂 app 個視窗，將舊 folder 入面嘅 <b>data</b> folder copy 去新 folder。</p><p data-l="en" lang="en">Close the app’s window, then copy the <b>data</b> folder from the old folder into the new one.</p></details>
 </section>
 
 <section>
@@ -121,6 +140,19 @@ document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click',
   try { localStorage.setItem('lang', b.dataset.set); } catch {}
 }));
 try { if (localStorage.getItem('lang') === 'en') set('en'); } catch {}
+
+const setOs = os => {
+  document.documentElement.dataset.os = os;
+  document.querySelectorAll('[data-set-os]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setOs === os));
+};
+document.querySelectorAll('[data-set-os]').forEach(b => b.addEventListener('click', () => {
+  setOs(b.dataset.setOs);
+  try { localStorage.setItem('os', b.dataset.setOs); } catch {}
+}));
+// show the steps for the visitor's own computer, unless they chose one before
+let os = /Mac/.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent) ? 'mac' : 'win';
+try { os = localStorage.getItem('os') || os; } catch {}
+setOs(os === 'mac' ? 'mac' : 'win');
 </script>
 </body>
 </html>

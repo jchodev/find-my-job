@@ -309,7 +309,7 @@ export function createApp({ dataDir = path.join(ROOT, 'data'), baseUrl = DEFAULT
     } catch (e) {
       if (e instanceof UserError) return json(e.status, { error: e.message });
       console.error(e);
-      return json(500, { error: 'Something went wrong in the app. Check the black window for details.' });
+      return json(500, { error: 'Something went wrong in the app. Check the window the app runs in for details.' });
     }
   });
 }
