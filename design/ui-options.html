@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>find-my-job UI options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.picker{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#222;color:#fff;font:14px/1.4 system-ui,sans-serif}
+.picker button{border:1px solid #777;background:transparent;color:#fff;border-radius:6px;padding:6px 14px}
+.picker button[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff;font-weight:700}
+.picker span{margin-left:auto;color:#ccc}
+.field{display:grid;gap:4px}
+.field label{font-weight:600}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);background:#fff;border-radius:var(--r)}
+textarea{resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.stack{display:grid;gap:18px;align-content:start;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.btn{display:inline-block;border:2px solid var(--accent);background:var(--accent);color:#fff;border-radius:var(--r);padding:9px 18px;font-weight:600;text-decoration:none}
+.btn.alt{background:#fff;color:var(--accent)}
+.check{display:flex;gap:6px;align-items:center}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.hint{color:var(--muted);font-size:14px}
+.drop{border:2px dashed var(--accent);background:#fff;border-radius:var(--r);padding:22px;display:grid;gap:8px;justify-items:start;grid-template-columns:minmax(0,1fr)}.drop input{max-width:100%}
+.status-msg{font-weight:600;color:var(--accent);min-height:1.5em}
+ul.points{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+
+/* ---------- A: Field map ---------- */
+.a{--accent:#b0125f;--line:#9fb7a6;--muted:#4f6257;--r:3px;color:#18271f;font-family:Barlow,'Segoe UI',sans-serif;min-height:100vh;
+ background:linear-gradient(#5ba4cf2b 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#5ba4cf2b 1px,transparent 1px) 0 0/48px 48px,#f2f6ee}
+.a h1,.a h2,.a h3{font-family:'Barlow Semi Condensed','Segoe UI',sans-serif;line-height:1.15}
+.a .shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;max-width:1120px;margin:auto;padding:24px}
+.a .side{background:#b0125f;color:#fff;padding:18px;align-self:start;display:grid;gap:6px;border-radius:3px}
+.a .side h1{font-size:30px;margin-bottom:12px}
+.a .side button{display:flex;gap:12px;align-items:center;text-align:left;background:transparent;border:0;color:#fff;padding:10px;border-radius:3px;font-weight:600}
+.a .side button[aria-current="page"]{background:#fff;color:#18271f}
+.a .side svg{flex:none}
+.a main{background:#fff;border:1px solid var(--line);padding:28px}
+.a main h2{font-size:34px;border-bottom:4px solid #b26a2c;padding-bottom:8px}
+.a table{width:100%;border-collapse:collapse}
+.a th,.a td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:middle}
+.a th{background:#d7ead0}
+.a .score{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start;background:#eef6ea;padding:20px;border:1px solid var(--line)}
+
+/* ---------- B: Step by step ---------- */
+.b{--accent:#2447d6;--line:#aab6d3;--muted:#4c5774;--r:14px;color:#14203d;background:#e8edf8;font-family:'Atkinson Hyperlegible','Segoe UI',sans-serif;min-height:100vh;font-size:18px}
+.b h1,.b h2{font-family:Literata,Georgia,serif;line-height:1.2}
+.b .shell{max-width:760px;margin:auto;padding:28px 18px 60px;display:grid;gap:24px}
+.b h1{font-size:22px}
+.b .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0;padding:0}
+.b .steps button{width:100%;border:0;border-top:8px solid #c3cce4;background:transparent;padding:8px 0;text-align:left}
+.b .steps button[aria-current="page"]{border-top-color:var(--accent);font-weight:700}
+.b main{background:#fff;border-radius:24px;padding:36px}
+.b main h2{font-size:36px}
+.b .btn{padding:13px 22px}
+.b .kw{background:#f3f5fc;border-radius:16px;padding:20px;display:grid;gap:12px}
+.b .next{display:flex;justify-content:flex-end}
+.b .big{font-family:Literata,Georgia,serif;font-size:42px;line-height:1.2}
+.b .big mark{background:#ffd84d;padding:0 8px}
+.b .group{display:grid;gap:8px}
+.b .item{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px}
+
+/* ---------- C: Board ---------- */
+.c{--accent:#0f6b52;--line:#c5d0ca;--muted:#55645d;--r:6px;color:#16231e;background:#edf0ee;font-family:'IBM Plex Sans','Segoe UI',sans-serif;min-height:100vh;font-size:15px}
+.c header{background:#103c31;color:#fff;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;padding:0 24px}
+.c header h1{font-size:18px;padding:14px 0}
+.c header button{background:transparent;border:0;border-bottom:4px solid transparent;color:#fff;padding:15px 4px 11px}
+.c header button[aria-current="page"]{border-bottom-color:#a8e063;font-weight:600}
+.c main{padding:24px;display:grid;gap:18px}
+.c main h2{font-size:22px}
+.c .panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px}
+.c .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+.c .board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px;align-items:start}
+.c .col{background:#dfe6e2;border-radius:8px;padding:10px;display:grid;gap:10px;min-height:240px;align-content:start}
+.c .col h3{font-size:14px;display:flex;justify-content:space-between;border-bottom:4px solid var(--s);padding-bottom:6px}
+.c .card{background:#fff;border-radius:6px;padding:12px;display:grid;gap:6px;border:1px solid var(--line)}
+.c .card select{width:100%;padding:5px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.c .meter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;height:14px;margin:10px 0}
+.c .meter i{background:#d5ddd9;border-radius:2px}
+.c .meter i.on{background:var(--accent)}
+
+@media (max-width:760px){
+ .a .shell,.a .score{grid-template-columns:minmax(0,1fr)}
+ .a main,.b main{padding:18px}
+ .b main h2{font-size:28px}
+ .picker span{margin-left:0}
+}
+</style>
+</head>
+<body>
+<nav class="picker" aria-label="Design options">
+  <strong>Choose a style:</strong>
+  <button data-style="a">A. Field map</button>
+  <button data-style="b">B. Step by step</button>
+  <button data-style="c">C. Board</button>
+  <span>Design preview with sample data. CV reading and AI scoring are not connected.</span>
+</nav>
+<div id="app"></div>
+
+<script>
+const SCREENS = [['search','Search'],['cv','CV'],['score','Score'],['tracker','Tracker']];
+const STATUSES = ['Interested','Applied','Interview','Offer','Rejected'];
+const COLORS = ['#6b7f99','#2f6fd0','#c98a0b','#0f8a5f','#a5453c'];
+const state = {
+  style:'a', screen:'search',
+  kws:['Environmental Consultant','Environmental Advisor'],
+  location:'London', remote:true, hybrid:true, onsite:false, senior:true,
+  file:'', cv:'Sample CV text\nSenior Environmental Consultant\nPhone: 07700 900123\nEmail: sample.person@example.com\n\nExperience: environmental impact assessment, permitting, client advice.',
+  cvMsg:'', jd:'', scored:false, saved:false,
+  jobs:[
+    {title:'Senior Environmental Consultant',company:'Example Environmental Ltd',link:'',score:4,status:'Interested'},
+    {title:'Environmental Advisor',company:'Sample Water Services',link:'',score:3,status:'Applied'},
+    {title:'Principal Environmental Consultant',company:'Demo Ecology Partners',link:'',score:5,status:'Interview'}
+  ]
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function links(kw){
+  const li = new URL('https://www.linkedin.com/jobs/search/');
+  li.searchParams.set('keywords', kw);
+  li.searchParams.set('location', state.location + ', United Kingdom');
+  const wt = [state.onsite&&'1', state.remote&&'2', state.hybrid&&'3'].filter(Boolean);
+  if (wt.length) li.searchParams.set('f_WT', wt.join(','));
+  if (state.senior) li.searchParams.set('f_E','4');
+  const ind = new URL('https://uk.indeed.com/jobs');
+  ind.searchParams.set('q', (state.senior?'Senior ':'') + kw);
+  ind.searchParams.set('l', state.location);
+  return {li:li.href, ind:ind.href};
+}
+const linkBtns = (kw,i) => { const l = links(kw); return `
+  <a class="btn" data-link="li" data-i="${i}" href="${esc(l.li)}" target="_blank" rel="noopener">Open LinkedIn</a>
+  <a class="btn alt" data-link="ind" data-i="${i}" href="${esc(l.ind)}" target="_blank" rel="noopener">Open Indeed</a>`; };
+
+function filters(){
+  const box = (k,t) => `<label class="check"><input type="checkbox" data-check="${k}" ${state[k]?'checked':''}>${t}</label>`;
+  return `<div class="two">
+    <div class="field"><label for="kw0">Job title 1</label><input id="kw0" data-kw="0" value="${esc(state.kws[0])}"></div>
+    <div class="field"><label for="kw1">Job title 2</label><input id="kw1" data-kw="1" value="${esc(state.kws[1])}"></div>
+    <div class="field"><label for="loc">Location</label><input id="loc" data-model="location" value="${esc(state.location)}"></div>
+  </div>
+  <div class="row">${box('remote','Remote')}${box('hybrid','Hybrid')}${box('onsite','On-site')}${box('senior','Senior level')}</div>`;
+}
+
+function searchScreen(){
+  const head = `<h2>Find jobs</h2>`;
+  if (state.style==='a') return head + filters() + `<div class="scroll"><table><thead><tr><th>Job title</th><th>Search on</th></tr></thead><tbody>
+    ${state.kws.map((k,i)=>`<tr><td><strong data-name="${i}">${esc(k)}</strong></td><td><div class="row">${linkBtns(k,i)}</div></td></tr>`).join('')}</tbody></table></div>`;
+  if (state.style==='b') return head + state.kws.map((k,i)=>`<div class="kw"><strong data-name="${i}">${esc(k)}</strong><div class="row">${linkBtns(k,i)}</div></div>`).join('')
+    + `<details><summary>Change job titles or location</summary><div class="stack" style="margin-top:14px">${filters()}</div></details>`;
+  return head + `<div class="panel stack">${filters()}</div><div class="split">${state.kws.map((k,i)=>`<div class="panel stack"><h3 data-name="${i}">${esc(k)}</h3><div class="row">${linkBtns(k,i)}</div></div>`).join('')}</div>`;
+}
+
+function cvScreen(){
+  const body = `<div class="drop"><label for="file"><strong>Upload your CV</strong></label><input type="file" id="file" accept=".docx,.pdf"><span class="hint">${state.file?'Selected: '+esc(state.file)+' (this preview does not read the file)':'Word (.docx) or text PDF. Scanned images will not work.'}</span></div>
+    <div class="field"><label for="cvtext">Check what will be sent for scoring</label><textarea id="cvtext" rows="10" data-model="cv">${esc(state.cv)}</textarea></div>
+    <p class="hint">Remove your phone number, email and address. The text goes to NVIDIA when you score a job.</p>
+    <div class="row"><button class="btn alt" data-act="strip">Remove phone and email</button><button class="btn" data-act="savecv">Save CV</button></div>
+    <p class="status-msg" role="status">${esc(state.cvMsg)}</p>`;
+  return `<h2>Your CV</h2>` + (state.style==='c' ? `<div class="panel stack" style="max-width:820px">${body}</div>` : body);
+}
+
+const strengths = ['Environmental impact assessment experience matches the main duties','Client advisory work at senior level'];
+const gaps = ['Advert asks for chartership, which the CV does not mention','No named example of leading a team'];
+const advice = ['State your chartership status near the top of the CV','Add one project where you led others'];
+const list = (t,a) => `<div><h3>${t}</h3><ul class="points">${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+
+function rings(){
+  return `<svg viewBox="0 0 200 200" width="100%" role="img" aria-label="Fit score 4 out of 5">
+   ${[1,2,3,4,5].map(n=>{const k=(6-n)/5;return `<path transform="translate(100 100) scale(${k})" d="M-6-92C45-96 94-58 90-4S62 88 4 92-92 62-92 6-57-88-6-92Z" fill="${(6-n)<=1?'#fff':n<=4?['#e8f1e0','#cfe3c2','#b1d19f','#8fbd7b'][n-1]:'#fff'}" stroke="#b26a2c" stroke-width="${1.5/k}"/>`}).join('')}
+   <circle cx="100" cy="100" r="34" fill="#fff"/><text x="100" y="114" text-anchor="middle" font-size="42" font-weight="700" fill="#18271f" font-family="'Barlow Semi Condensed',sans-serif">4/5</text></svg>`;
+}
+
+function result(){
+  if (!state.scored) return `<p class="hint">Your score and advice will appear here.</p>`;
+  const save = `<button class="btn" data-act="savejob" ${state.saved?'disabled':''}>${state.saved?'Saved to tracker':'Save to tracker'}</button>`;
+  const details = list('What matches',strengths)+list('What is missing',gaps)+list('What to do next',advice);
+  if (state.style==='a') return `<div class="score"><div>${rings()}<p class="hint">Sample result</p></div><div class="stack">${details}<div>${save}</div></div></div>`;
+  if (state.style==='b') return `<p class="big">This job is a <mark>4 out of 5</mark> fit.</p><p class="hint">Sample result</p>${details}<div>${save}</div>`;
+  return `<h3>Fit score: 4 out of 5</h3><div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="stack"><p class="hint">Sample result</p>${details}<div>${save}</div></div>`;
+}
+
+function scoreScreen(){
+  const form = `<div class="field"><label for="jtitle">Job title</label><input id="jtitle" data-model="jtitle" value="${esc(state.jtitle||'')}" placeholder="Senior Environmental Consultant"></div>
+   <div class="field"><label for="jco">Company</label><input id="jco" data-model="jco" value="${esc(state.jco||'')}"></div>
+   <div class="field"><label for="jd">Paste the job description</label><textarea id="jd" rows="8" data-model="jd">${esc(state.jd)}</textarea></div>
+   <div><button class="btn" data-act="score">Score against my CV</button></div>
+   <p class="hint">Uses your NVIDIA NIM key, kept on this computer.</p>`;
+  if (state.style==='c') return `<h2>Score a job</h2><div class="split"><div class="panel stack">${form}</div><div class="panel">${result()}</div></div>`;
+  return `<h2>Score a job</h2>${form}${result()}`;
+}
+
+const select = (j,i) => `<select aria-label="Status for ${esc(j.title)}" data-status="${i}">${STATUSES.map(s=>`<option ${s===j.status?'selected':''}>${s}</option>`).join('')}</select>`;
+const jobLink = j => /^https?:\/\//i.test(j.link) ? `<a href="${esc(j.link)}" target="_blank" rel="noopener">View advert</a>` : '';
+const scoreTxt = j => j.score ? j.score+'/5' : 'Not scored';
+
+function addForm(){
+  return `<form class="stack" data-form="add"><div class="two">
+   <div class="field"><label for="nt">Job title</label><input id="nt" name="title" required></div>
+   <div class="field"><label for="nc">Company</label><input id="nc" name="company" required></div>
+   <div class="field"><label for="nl">Job link</label><input id="nl" name="link" type="url" placeholder="https://"></div></div>
+   <div><button class="btn" type="submit">Add job</button></div></form>`;
+}
+
+function trackerScreen(){
+  const head = '<h2>My applications</h2>';
+  if (state.style==='a') return head + `<div class="scroll"><table><thead><tr><th>Job</th><th>Company</th><th>Score</th><th>Status</th></tr></thead><tbody>
+    ${state.jobs.map((j,i)=>`<tr><td>${esc(j.title)}<br>${jobLink(j)}</td><td>${esc(j.company)}</td><td>${scoreTxt(j)}</td><td>${select(j,i)}</td></tr>`).join('')}</tbody></table></div>${addForm()}`;
+  if (state.style==='b') return head + STATUSES.map(s=>{ const g = state.jobs.map((j,i)=>[j,i]).filter(([j])=>j.status===s); return g.length?`<div class="group"><h3>${s}</h3>${g.map(([j,i])=>`<div class="item"><div><strong>${esc(j.title)}</strong><br><span class="hint">${esc(j.company)}. ${scoreTxt(j)}</span> ${jobLink(j)}</div>${select(j,i)}</div>`).join('')}</div>`:''}).join('') + `<details><summary>Add a job</summary><div style="margin-top:14px">${addForm()}</div></details>`;
+  return head + `<div class="scroll"><div class="board">${STATUSES.map((s,n)=>{ const g = state.jobs.map((j,i)=>[j,i]).filter(([j])=>j.status===s); return `<section class="col" style="--s:${COLORS[n]}"><h3>${s}<span>${g.length}</span></h3>${g.map(([j,i])=>`<article class="card"><strong>${esc(j.title)}</strong><span class="hint">${esc(j.company)}</span><span>${scoreTxt(j)}</span>${jobLink(j)}${select(j,i)}</article>`).join('')||'<span class="hint">No jobs here yet</span>'}</section>`}).join('')}</div></div><div class="panel">${addForm()}</div>`;
+}
+
+const ICONS = {
+ search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
+ cv:'<path d="M5 3h10l4 4v14H5zM8 11h8M8 15h8"/>',
+ score:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ tracker:'<path d="M6 22V3h12l-3 4 3 4H6"/>'
+};
+const cur = k => state.screen===k ? 'aria-current="page"' : '';
+
+function render(){
+  const screen = {search:searchScreen,cv:cvScreen,score:scoreScreen,tracker:trackerScreen}[state.screen]();
+  let html;
+  if (state.style==='a') html = `<div class="a"><div class="shell"><nav class="side" aria-label="Main"><h1>find-my-job</h1>${SCREENS.map(([k,t])=>`<button data-go="${k}" ${cur(k)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICONS[k]}</svg>${t}</button>`).join('')}</nav><main class="stack">${screen}</main></div></div>`;
+  else if (state.style==='b') { const n = SCREENS.findIndex(s=>s[0]===state.screen), nx = SCREENS[n+1];
+    html = `<div class="b"><div class="shell"><h1>find-my-job</h1><nav aria-label="Steps"><ol class="steps">${SCREENS.map(([k,t],i)=>`<li><button data-go="${k}" ${cur(k)}>${i+1}. ${t}</button></li>`).join('')}</ol></nav><main class="stack">${screen}</main>${nx?`<div class="next"><button class="btn alt" data-go="${nx[0]}">Next: ${nx[1]}</button></div>`:''}</div></div>`; }
+  else html = `<div class="c"><header><h1>find-my-job</h1><nav class="row" aria-label="Main">${[...SCREENS].reverse().map(([k,t])=>`<button data-go="${k}" ${cur(k)}>${t}</button>`).join('')}</nav></header><main>${screen}</main></div>`;
+  document.getElementById('app').innerHTML = html;
+  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.style===state.style));
+}
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.style){ state.style=t.dataset.style; state.screen = state.style==='c'?'tracker':'search'; return render(); }
+  if (t.dataset.go){ state.screen=t.dataset.go; return render(); }
+  const a = t.dataset.act; if (!a) return;
+  if (a==='strip'){ state.cv = state.cv.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[email removed]').replace(/(\+44\s?|\b0)\d[\d ]{8,12}\d/g,'[phone removed]'); state.cvMsg='Phone numbers and emails removed. Check the address yourself.'; }
+  if (a==='savecv') state.cvMsg='CV saved (preview only).';
+  if (a==='score'){ state.scored=true; state.saved=false; }
+  if (a==='savejob'){ state.jobs.push({title:state.jtitle||'Sample scored job',company:state.jco||'Example company',link:'',score:4,status:'Interested'}); state.saved=true; }
+  render();
+});
+document.addEventListener('input', e=>{
+  const d = e.target.dataset;
+  if (d.model) state[d.model]=e.target.value;
+  if (d.kw!==undefined){ state.kws[+d.kw]=e.target.value; document.querySelectorAll(`[data-name="${d.kw}"]`).forEach(n=>n.textContent=e.target.value); }
+  if (d.kw!==undefined || d.model==='location') updateLinks();
+});
+document.addEventListener('change', e=>{
+  const d = e.target.dataset;
+  if (d.check){ state[d.check]=e.target.checked; updateLinks(); }
+  if (d.status!==undefined){ state.jobs[+d.status].status=e.target.value; render(); }
+  if (e.target.id==='file' && e.target.files[0]){ state.file=e.target.files[0].name; render(); }
+});
+document.addEventListener('submit', e=>{
+  e.preventDefault();
+  const f = new FormData(e.target);
+  state.jobs.push({title:f.get('title'),company:f.get('company'),link:f.get('link'),score:0,status:'Interested'});
+  render();
+});
+function updateLinks(){ document.querySelectorAll('[data-link]').forEach(a=>{ a.href = links(state.kws[+a.dataset.i])[a.dataset.link]; }); }
+render();
+</script>
+</body>
+</html>
