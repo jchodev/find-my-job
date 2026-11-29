@@ -4,7 +4,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths-ignore: ['site/**']   # the download page is published by Cloudflare
+    paths-ignore: ['docs/index.html', 'docs/.nojekyll']   # the download page is published by GitHub Pages
 
 permissions:
   contents: write   # needed to create the release
