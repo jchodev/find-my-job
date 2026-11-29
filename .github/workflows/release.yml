@@ -1,0 +1,56 @@
+# Every push to main (except download page changes): test, build the Windows package, publish it as a new release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['site/**']   # the download page is published by Cloudflare
+
+permissions:
+  contents: write   # needed to create the release
+
+env:
+  # the Node.js that goes inside the package; change both lines together
+  NODE_VERSION: '26.13.1'
+  NODE_WIN_SHA256: 'e2edda75bfb089654705cf65a13b58933bfd5f57148e8ebda916f58a2474f1f7'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install PDF reading
+        run: npm ci --ignore-scripts
+
+      - name: Test
+        run: npm test
+
+      - name: Download Node.js for Windows and check it
+        run: |
+          set -eu
+          name="node-v$NODE_VERSION-win-x64"
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location -o node.zip "https://nodejs.org/dist/v$NODE_VERSION/$name.zip"
+          echo "$NODE_WIN_SHA256  node.zip" | sha256sum --check
+          unzip -q node.zip "$name/node.exe" "$name/LICENSE"
+          mv "$name" node-win
+
+      - name: Build the package
+        run: NODE_DIR="$RUNNER_TEMP/node-win" OUT="$RUNNER_TEMP/dist" sh build-windows.sh
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.$GITHUB_RUN_NUMBER" \
+            "$RUNNER_TEMP/dist/find-my-job-windows.zip" \
+            "$RUNNER_TEMP/dist/find-my-job-guide.pdf" \
+            --target "$GITHUB_SHA" \
+            --title "find-my-job v1.0.$GITHUB_RUN_NUMBER" \
+            --notes "Download **find-my-job-windows.zip** (Windows 10 or 11, 64-bit) and read **find-my-job-guide.pdf**. Nothing else to install."
