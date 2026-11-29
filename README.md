@@ -2,6 +2,10 @@
 
 A small job search helper that runs on your own computer.
 
+## Download for Windows
+
+Get `find-my-job-windows.zip` and `find-my-job-guide.pdf` from the [latest release](https://github.com/jchodev/find-my-job/releases/latest).
+
 ## Start
 
 **Using the Windows package (`find-my-job-windows.zip`)?** Nothing to install. Follow `find-my-job-guide.pdf`.
@@ -22,7 +26,25 @@ The first start needs the internet to set up PDF reading.
 | **CV** | Remove your personal details first. Upload Word or PDF, create `cv.md`, check it, save it. The next two pages stay locked until you save it. |
 | **Find Job** | Your tracker and your job titles (add or remove them, up to 20). Each title has buttons that open LinkedIn and Indeed searches. |
 | **Add Job** | Add a job and paste its job description. |
-| Score page | AI score from 1 to 5 with reasons, then a tailored CV and cover letter as Word or PDF. |
+| **Prepare Interview** | Choose a job in Interested, Applied or Interview and open its interview preparation. |
+| Job page | Four tabs: **Score** (1 to 5 with reasons), **CV & cover letter** (Word or PDF), **Application questions**, **Interview prep**. |
+| **Update** | Gets the latest scoring and writing rules from [career-ops](https://github.com/career-ops-hq/career-ops), explains the changes in English and Chinese, and asks before using them. |
+
+### Application questions and interview preparation
+
+- **Application questions:** paste a question and select **AI suggest**. A length written in the question is followed; **Set word limit** replaces it. The app counts the words itself, asks the AI once to rewrite if it misses, then shows ⚠️. Selecting **AI suggest** again replaces the answer.
+- Questions about visas, salary, health and other personal matters are left for you to answer.
+- **Interview prep:** **Suggest questions**, then **AI suggest** on each for a STAR outline.
+- The AI is only used when you select an AI button. AI answers can be wrong.
+
+### About Update
+
+- It changes only the guidance the AI follows. The app itself does not change.
+- The app comes with the career-ops 1.40.0 rules (`lib/career-ops-rules.json`, licence in `lib/career-ops-LICENSE.txt`). The Update page shows your version and the latest one.
+- It reads two text files from career-ops (the "Scoring System" and "Professional Writing & ATS Compatibility" sections). Nothing from career-ops is run.
+- The app's own rules, such as never inventing facts, come first.
+- **Reset to built-in rules** on the same page goes back to the rules that came with the app.
+- career-ops is by its own authors, under the MIT licence.
 
 ## Try it with test files
 
@@ -31,8 +53,9 @@ The `test-data` folder has a made-up CV (`test-resume.docx` and `test-resume.pdf
 ## Your privacy
 
 - The app only listens on your own computer.
-- When you use an AI feature, your CV text and the job description are sent to NVIDIA.
+- When you use an AI feature, your CV text, the job description and any question you ask about are sent to NVIDIA.
 - Before sending the CV, the app removes email addresses, UK phone numbers, postcodes and LinkedIn links that it recognises. **It cannot find your name or street address. Remove those yourself.**
+- **Update** downloads from GitHub and sends only the career-ops rule text to NVIDIA to explain it. Your CV is not sent.
 - Your API key, CV and jobs are saved as plain files in the `data` folder. Do not share that folder.
 
 ## Limits
@@ -48,7 +71,7 @@ The `test-data` folder has a made-up CV (`test-resume.docx` and `test-resume.pdf
 
 - **Model not available (404):** the model name is in `data/config.json`. You can change it to another model from build.nvidia.com, then restart.
 - **PDF reading is not set up:** run `npm install` in this folder, or upload a Word file.
-- **Start again from nothing:** choose **Clear** in the left menu (under Add Job), then **Yes**. It deletes your CV, API key, jobs and search settings; files you already downloaded stay. This does not cancel your key at NVIDIA; you can delete it on build.nvidia.com.
+- **Start again from nothing:** choose **Clear** in the left menu, then **Yes**. It deletes your CV, API key, jobs, search settings and downloaded rules; files you already downloaded stay. This does not cancel your key at NVIDIA; you can delete it on build.nvidia.com.
 
 ## Make the Windows package
 
@@ -62,3 +85,7 @@ Your `data` folder (key, CV, jobs) is never put in the package. Send `find-my-jo
 ## For developers
 
 `npm test` runs the tests. They do not call NVIDIA.
+
+## Releases
+
+Every push to `main` runs `.github/workflows/release.yml`: it runs the tests, builds the Windows package and publishes it as a new release (`v1.0.<run number>`). If a test fails, nothing is released.

@@ -9,12 +9,16 @@ import { createApp } from '../server.mjs';
 import { redact } from '../public/redact.js';
 import { readDocx, writeDocx } from '../lib/docx.mjs';
 import { writePdf } from '../lib/pdf.mjs';
-import { parseScore } from '../lib/ai.mjs';
+import { parseScore, parseSummary, readLimit } from '../lib/ai.mjs';
+import { checkLength, countWords } from '../public/words.js';
+import { section, changedLines } from '../lib/rules.mjs';
 import { isBlockedSite, isPrivateAddress, robotsAllows, htmlToText, readJobPage } from '../lib/jobpage.mjs';
 
 const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}`)));
 const sent = [];
-let nvidia, pages, app, base, pagesUrl, dir;
+let nvidia, pages, github, app, base, pagesUrl, dir;
+const replies = [];   // next answers for application questions and interview preparation
+const upstream = { version: '1.0.0', scoring: 'SCORING-ONE ', writing: 'WRITING-ONE ', broken: false, down: false, summaryFails: false };
 const SCORE = { score: 4, reason: 'Good fit.', matches: ['EIA'], gaps: ['CEnv'], advice: ['Add detail'] };
 
 before(async () => {
@@ -26,9 +30,12 @@ before(async () => {
       sent.push({ auth: req.headers.authorization, body });
       if (req.headers.authorization === 'Bearer nvapi-bad') { res.writeHead(401); return res.end('no'); }
       const system = body.messages[0].content;
-      const content = system.includes('one JSON object') ? JSON.stringify(SCORE)
-        : system.includes('cover letter') ? '[Your name]\n\nDear Hiring Manager,\nHello.'
-        : system.includes('tailored') ? '[Your name]\n## Profile\n- Point' : '## Profile\nConsultant';
+      const queued = /application form|interview/.test(system.split('Extra guidance')[0]) && replies.length ? replies.shift() : null;
+      const content = queued ? JSON.stringify(queued)
+        : system.includes('You explain changes') ? (upstream.summaryFails ? 'not json' : JSON.stringify({ en: ['Salary counts less'], zh: ['薪金比重低咗'] }))
+        : system.includes('one JSON object') ? JSON.stringify(SCORE)
+        : system.includes('Write a cover letter') ? '[Your name]\n\nDear Hiring Manager,\nHello.'
+        : system.includes('tailored to the job') ? '[Your name]\n## Profile\n- Point' : '## Profile\nConsultant';
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ choices: [{ message: { content }, finish_reason: 'stop' }] }));
     });
@@ -39,13 +46,24 @@ before(async () => {
     res.writeHead(200, { 'Content-Type': 'text/html' });
     res.end(`<html><body><nav>menu</nav><h1>Environmental Advisor</h1><ul><li>${'Advise clients on permits. '.repeat(12)}</li></ul><script>x()</script></body></html>`);
   });
+  github = http.createServer((req, res) => {
+    if (upstream.down) { res.writeHead(503); return res.end(); }
+    const part = text => text.repeat(30);
+    const files = {
+      '/VERSION': `${upstream.version} # x-release-please-version\n`,
+      '/modes/_shared.md': `# Context\nNOT-WANTED\n## ${upstream.broken ? 'Renamed' : 'Scoring System'}\n\n${part(upstream.scoring)}\n### Detail\nmore\n## Next\nNOT-WANTED\n`,
+      '/modes/_writing.md': `## Style\n\`\`\`\n## Professional Writing & ATS Compatibility\nNOT-WANTED example\n\`\`\`\n---\n## Professional Writing & ATS Compatibility\n${part(upstream.writing)}\n`,
+    };
+    res.writeHead(files[req.url] ? 200 : 404); res.end(files[req.url]);
+  });
   const nimUrl = await listen(nvidia);
+  const rulesUrl = await listen(github);
   pagesUrl = await listen(pages);
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fmj-'));
-  app = createApp({ dataDir: dir, baseUrl: nimUrl, allowPrivatePages: true });
+  app = createApp({ dataDir: dir, baseUrl: nimUrl, rulesUrl, allowPrivatePages: true });
   base = await listen(app);
 });
-after(() => { for (const s of [nvidia, pages, app]) { s.close(); s.closeAllConnections(); } fs.rmSync(dir, { recursive: true, force: true }); });
+after(() => { for (const s of [nvidia, pages, github, app]) { s.close(); s.closeAllConnections(); } fs.rmSync(dir, { recursive: true, force: true }); });
 
 async function call(method, url, body, headers = {}) {
   const res = await fetch(base + url, { method, headers: { 'X-Find-My-Job': '1', ...headers }, body: body === undefined || Buffer.isBuffer(body) ? body : JSON.stringify(body) });
@@ -163,6 +181,156 @@ test('job titles can be added and removed', async () => {
   assert.deepEqual([kws.length, kws[0].length], [20, 100]);
 });
 
+test('rule sections and summaries are read carefully', () => {
+  assert.equal(section('## A\nshort', '## A'), null);
+  assert.equal(section('## B\n' + 'x'.repeat(300), '## A'), null);
+  assert.deepEqual(changedLines('a\nb', 'a\nc'), { added: 'c', removed: 'b' });
+  assert.equal(parseSummary('{"en":["a"],"zh":[]}'), null);
+  assert.deepEqual(parseSummary('```json\n{"en":["a"],"zh":["乙"]}\n```'), { en: ['a'], zh: ['乙'] });
+});
+
+test('rules from career-ops can be checked, applied and reset', async () => {
+  const builtin = JSON.parse(fs.readFileSync(new URL('../lib/career-ops-rules.json', import.meta.url), 'utf8'));
+  await call('POST', '/api/key', { apiKey: 'nvapi-rules1' });
+  await call('PUT', '/api/cv', { md: 'CV-NOT-FOR-RULES' });
+  const job = (await call('POST', '/api/jobs', { title: 'Advisor', jd: 'work' })).body;
+  const system = async () => { await call('POST', `/api/jobs/${job.id}/score`, {}); return sent.at(-1).body.messages[0].content; };
+  const own = builtin.scoring.split('\n').find(l => l.length > 40);
+  const usesBuiltin = async () => { const s = await system(); assert.ok(s.includes(own)); assert.doesNotMatch(s, /SCORING-/); };
+  assert.equal(builtin.version, '1.40.0');
+  assert.deepEqual((await call('GET', '/api/state')).body.rules, { version: '1.40.0', appliedAt: '' });
+  await usesBuiltin();
+
+  assert.equal((await fetch(base + '/api/rules/check', { method: 'POST' })).status, 403);
+  assert.equal((await call('POST', '/api/rules/apply', { id: 'nothing' })).status, 409);
+  const first = (await call('POST', '/api/rules/check', {})).body;
+  assert.deepEqual([first.upToDate, first.version, first.summary.zh[0]], [false, '1.0.0', '薪金比重低咗']);
+  const asked = JSON.stringify(sent.at(-1).body);
+  assert.match(asked, /SCORING-ONE/);
+  assert.doesNotMatch(asked, /CV-NOT-FOR-RULES|NOT-WANTED/);
+  await usesBuiltin();   // nothing changes before "Update"
+
+  assert.equal((await call('POST', '/api/rules/apply', { id: first.id })).body.rules.version, '1.0.0');
+  assert.match(await system(), /<guidance>[\s\S]*SCORING-ONE/);
+  await call('POST', `/api/jobs/${job.id}/documents`, {});
+  for (const m of sent.slice(-2)) { assert.match(m.body.messages[0].content, /WRITING-ONE/); assert.doesNotMatch(m.body.messages[0].content, /SCORING-ONE/); }
+  assert.deepEqual((await call('POST', '/api/rules/check', {})).body, { upToDate: true, version: '1.0.0' });
+
+  // a newer version, while the AI cannot explain it
+  Object.assign(upstream, { version: '1.1.0', scoring: 'SCORING-TWO ', summaryFails: true });
+  const second = (await call('POST', '/api/rules/check', {})).body;
+  assert.deepEqual([second.upToDate, second.summary, !!second.summaryError], [false, null, true]);
+  upstream.summaryFails = false;
+  await call('POST', '/api/rules/check', {});
+  assert.match(sent.at(-1).body.messages[1].content, /<removed_lines>\n(.*\n)*.*SCORING-ONE[\s\S]*<added_lines>[\s\S]*SCORING-TWO/);
+
+  // problems at career-ops leave the current rules alone
+  for (const problem of ['broken', 'down']) {
+    upstream[problem] = true;
+    assert.equal((await call('POST', '/api/rules/check', {})).status, 502, problem);
+    upstream[problem] = false;
+    assert.match(await system(), /SCORING-ONE/);
+  }
+  assert.deepEqual((await call('DELETE', '/api/rules')).body.rules, { version: '1.40.0', appliedAt: '' });
+  await usesBuiltin();
+  assert.ok(!fs.existsSync(path.join(dir, 'rules.json')));
+  const again = (await call('POST', '/api/rules/check', {})).body;
+  await call('POST', '/api/rules/apply', { id: again.id });
+  assert.ok(fs.existsSync(path.join(dir, 'rules.json')));   // "clear all" below must remove it
+});
+
+test('lengths are counted the same way everywhere', () => {
+  assert.equal(countWords('- I led 3 surveys, on-time.\n\n— '), 5);
+  assert.deepEqual(checkLength('one two three', { min: 4 }), { count: 3, unit: 'words', wanted: 'at least 4', ok: false });
+  assert.equal(checkLength(' abcd ', { max: 4, unit: 'characters' }).ok, true);
+  assert.equal(checkLength('a b', null).ok, true);
+  assert.deepEqual(readLimit({ max: 500 }), { min: null, max: 500, unit: 'words' });
+  assert.equal(readLimit({ min: 9, max: 2 }), null);
+  assert.equal(readLimit({ min: '300', max: -1 }), null);
+});
+
+test('application questions get answers that fit the length', async () => {
+  await call('POST', '/api/key', { apiKey: 'nvapi-ask1' });
+  await call('PUT', '/api/cv', { md: 'CV-FACTS jane@example.com' });
+  const job = (await call('POST', '/api/jobs', { title: 'Advisor', jd: 'JD-TEXT' })).body;
+  const url = `/api/jobs/${job.id}/questions`;
+  const item = (await call('POST', url, {})).body;
+  assert.deepEqual([item.q, item.setLimit, item.max], ['', false, 150]);
+  assert.equal((await call('POST', `${url}/${item.id}/suggest`, {})).status, 400);   // no question yet
+  await call('PUT', `${url}/${item.id}`, { q: 'Why us? Use at most 5 words.' });
+
+  // the limit written in the question: too long once, then rewritten
+  replies.push({ answer: 'one two three four five six seven', max: 5 }, { answer: 'one two three', max: 5 });
+  let before = sent.length;
+  let out = (await call('POST', `${url}/${item.id}/suggest`, {})).body;
+  assert.deepEqual([out.answer, out.limit], ['one two three', { min: null, max: 5, unit: 'words' }]);
+  assert.equal(sent.length - before, 2);
+  assert.match(sent.at(-1).body.messages.at(-1).content, /is 7 words\. It must be max 5 words/);
+  const first = JSON.stringify(sent[before].body);
+  assert.match(first, /CV-FACTS[\s\S]*JD-TEXT[\s\S]*Why us/);
+  assert.doesNotMatch(first, /jane@example\.com/);
+
+  // boxes set by the user replace the question's own limit
+  await call('PUT', `${url}/${item.id}`, { setLimit: true, min: 8, max: 3 });
+  assert.equal((await call('POST', `${url}/${item.id}/suggest`, {})).status, 400);
+  await call('PUT', `${url}/${item.id}`, { min: 2, max: 10 });
+  replies.push({ answer: 'a b c d', max: 5 });
+  before = sent.length;
+  out = (await call('POST', `${url}/${item.id}/suggest`, {})).body;
+  assert.deepEqual([out.answer, out.limit, sent.length - before], ['a b c d', null, 1]);
+  assert.match(sent.at(-1).body.messages[0].content, /Length: 2 to 10 words/);
+
+  // personal questions are left to the user, and typed text is kept
+  await call('PUT', `${url}/${item.id}`, { q: 'Do you need visa sponsorship?', answer: 'MY OWN WORDS' });
+  before = sent.length;
+  out = (await call('POST', `${url}/${item.id}/suggest`, {})).body;
+  assert.deepEqual([out.personal, out.answer, sent.length - before], [true, 'MY OWN WORDS', 0]);
+  await call('PUT', `${url}/${item.id}`, { q: 'How much do you want to earn?' });
+  replies.push({ personal: true, answer: '' });
+  out = (await call('POST', `${url}/${item.id}/suggest`, {})).body;
+  assert.deepEqual([out.personal, out.answer], [true, 'MY OWN WORDS']);
+
+  // a failed answer keeps the old one
+  await call('PUT', `${url}/${item.id}`, { q: 'Tell us more.' });
+  replies.push({ nonsense: 1 }, { nonsense: 2 });
+  assert.equal((await call('POST', `${url}/${item.id}/suggest`, {})).status, 502);
+  let saved = (await call('GET', '/api/state')).body.jobs.find(j => j.id === job.id);
+  assert.equal(saved.questions[0].answer, 'MY OWN WORDS');
+
+  // editing the job keeps the questions
+  await call('PUT', `/api/jobs/${job.id}`, { title: 'Senior Advisor' });
+  saved = (await call('GET', '/api/state')).body.jobs.find(j => j.id === job.id);
+  assert.equal(saved.questions.length, 1);
+  assert.equal((await call('DELETE', `${url}/${item.id}`)).status, 200);
+  assert.equal((await call('PUT', `${url}/${item.id}`, { q: 'x' })).status, 404);
+  for (let i = 0; i < 30; i++) await call('POST', url, {});
+  assert.equal((await call('POST', url, {})).status, 400);
+});
+
+test('interview preparation suggests questions and STAR outlines', async () => {
+  await call('POST', '/api/key', { apiKey: 'nvapi-prep1' });
+  await call('PUT', '/api/cv', { md: 'CV-FACTS' });
+  const job = (await call('POST', '/api/jobs', { title: 'Advisor' })).body;
+  assert.equal((await call('POST', `/api/jobs/${job.id}/prep-questions`, {})).status, 400);   // no JD
+  await call('PUT', `/api/jobs/${job.id}`, { jd: 'JD-TEXT' });
+  replies.push({ questions: ['Why this role?', 'why this role?', 'Describe a survey.'] });
+  let out = (await call('POST', `/api/jobs/${job.id}/prep-questions`, {})).body;
+  assert.deepEqual(out.added.map(i => i.q), ['Why this role?', 'Describe a survey.']);
+  replies.push({ questions: ['Why this role?', 'A new one?'] });
+  out = (await call('POST', `/api/jobs/${job.id}/prep-questions`, {})).body;
+  assert.deepEqual(out.added.map(i => i.q), ['A new one?']);
+  assert.match(sent.at(-1).body.messages[1].content, /<already_listed>\nWhy this role\?/);
+
+  const id = out.added[0].id, url = `/api/jobs/${job.id}/prep/${id}`;
+  replies.push({ situation: 'S1', task: 'T1', action: 'A1' }, { situation: 'S2', task: 'T2', action: 'A2', result: '[Add: result]' });
+  const star = (await call('POST', `${url}/suggest`, {})).body;
+  assert.equal(star.answer, 'Situation: S2\n\nTask: T2\n\nAction: A2\n\nResult: [Add: result]');
+  await call('PUT', url, { answer: 'edited' });
+  replies.push({ situation: 'S3', task: 'T3', action: 'A3', result: 'R3' });
+  assert.match((await call('POST', `${url}/suggest`, {})).body.answer, /^Situation: S3/);   // select again replaces
+  assert.equal((await call('PUT', `/api/jobs/${job.id}/other/${id}`, {})).status, 404);
+});
+
 test('clear all removes the CV, jobs, settings and key', async () => {
   await call('POST', '/api/key', { apiKey: 'nvapi-secret777' });
   await call('PUT', '/api/cv', { md: 'PRIVATE-CV-TEXT' });
@@ -175,6 +343,7 @@ test('clear all removes the CV, jobs, settings and key', async () => {
   const state = (await call('GET', '/api/state')).body;
   assert.deepEqual([state.settings.hasKey, state.cv.md, state.jobs, state.search.location], [false, '', [], 'London']);
   assert.deepEqual(fs.readdirSync(dir).sort(), ['config.json', 'state.json']);
+  assert.deepEqual(state.rules, { version: '1.40.0', appliedAt: '' });
   const disk = fs.readdirSync(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('');
   assert.doesNotMatch(disk, /PRIVATE|secret777|Leeds/);
   assert.ok((await call('POST', '/api/jobs', { title: 'after' })).body.id > old.id);
